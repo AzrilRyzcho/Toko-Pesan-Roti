@@ -1,15 +1,13 @@
 @extends('layouts.app')
+@section('title', 'Profil Saya')
 
 @section('content')
 <div class="container py-5">
     <div class="row g-4">
-        <!-- Left Sidebar Card (Figma Design) -->
+        <!-- Left Sidebar Card -->
         <div class="col-lg-3">
             <div class="card card-figma border-0 p-4 shadow-sm text-center mb-4">
-                @php
-                    $avatar = $user->profile_photo ? asset('storage/' . $user->profile_photo) : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200';
-                @endphp
-                <img src="{{ $avatar }}" class="rounded-circle mx-auto mb-3 border border-light" alt="Avatar" style="width: 72px; height: 72px; object-fit: cover;">
+                <x-avatar :user="$user" class="mx-auto mb-3" />
                 <h6 class="font-serif fw-bold text-primary mb-0">{{ $user->name }}</h6>
                 <span class="text-muted small d-block mb-3" style="font-size: 0.75rem;">Member sejak {{ $user->created_at->format('Y') }}</span>
 
@@ -75,7 +73,7 @@
 
                     <div class="col-sm-6">
                         <span class="text-muted text-uppercase fw-semibold d-block mb-1" style="font-size: 0.7rem; letter-spacing: 0.5px;">TANGGAL BERGABUNG</span>
-                        <span class="fw-bold text-primary fs-6">{{ $user->created_at->format('d F Y') }}</span>
+                        <span class="fw-bold text-primary fs-6">{{ $user->created_at->translatedFormat('d F Y') }}</span>
                     </div>
                 </div>
             </div>
@@ -90,10 +88,10 @@
                 </div>
 
                 <!-- Address Box Card -->
-                <div class="p-4 rounded-3 mb-2" style="background-color: #FAF6ED; border: 1px solid #EADBCE;">
+                <div class="p-4 rounded-3 mb-2" style="background-color: var(--tk-input); border: 1px solid var(--tk-line);">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <h6 class="font-serif fw-bold text-primary mb-0"><i class="fa-solid fa-location-dot text-caramel me-2"></i>Alamat Utama ({{ $user->name }})</h6>
-                        <span class="badge text-dark fw-semibold" style="background-color: #F3EBDD; color: #593E22; font-size: 0.65rem;">Utama</span>
+                        <span class="badge text-dark fw-semibold" style="background-color: var(--tk-soft); color: var(--tk-ink-2); font-size: 0.65rem;">Utama</span>
                     </div>
                     <p class="text-muted small mb-3" style="font-size: 0.88rem; line-height: 1.6;">
                         {{ $user->address ?: 'Belum ada alamat pengiriman yang disimpan. Silakan klik tombol Ubah/Tambah Alamat untuk melengkapi alamat pengiriman Anda.' }}
@@ -103,6 +101,8 @@
                     </a>
                 </div>
             </div>
+
+            @include('profile.partials.update-password-form')
         </div>
     </div>
 </div>

@@ -25,9 +25,9 @@ class ProductController extends Controller
 
         if ($request->filled('stock_status')) {
             if ($request->stock_status === 'available') {
-                $query->where('stock', '>', 5);
+                $query->where('stock', '>', Product::LOW_STOCK);
             } elseif ($request->stock_status === 'low') {
-                $query->whereBetween('stock', [1, 5]);
+                $query->whereBetween('stock', [1, Product::LOW_STOCK]);
             } elseif ($request->stock_status === 'out_of_stock') {
                 $query->where('stock', '<=', 0);
             }
@@ -81,6 +81,23 @@ class ProductController extends Controller
         $product->update($data);
 
         return redirect()->route('admin.products.index')->with('success', 'Produk berhasil diperbarui!');
+    }
+
+    public function adjustStock(\Illuminate\Http\Request $request, Product $product)
+    {
+        $data = $request->validate([
+            'quantity' => 'required|integer|min:1|max:1000',
+            'action' => 'required|in:add,reduce',
+        ]);
+
+        // Diubah langsung di database, supaya pesanan yang masuk bersamaan tidak tertimpa
+        if ($data['action'] === 'add') {
+            $product->increment('stock', $data['quantity']);
+        } elseif (!Product::whereKey($product->id)->where('stock', '>=', $data['quantity'])->decrement('stock', $data['quantity'])) {
+            return back()->with('error', "Stok {$product->name} tidak cukup untuk dikurangi {$data['quantity']}.");
+        }
+
+        return back()->with('success', "Stok {$product->name} sekarang {$product->fresh()->stock}.");
     }
 
     public function destroy(Product $product)

@@ -5,14 +5,14 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Product;
-use Illuminate\Support\Facades\DB;
+use App\Services\ReportService;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(ReportService $reports)
     {
         // Total revenue (paid orders)
-        $totalSales = Order::where('payment_status', 'paid')->sum('total_amount');
+        $totalSales = Order::sold()->sum('total_amount');
 
         // New orders today
         $newOrdersCount = Order::whereDate('created_at', today())->count();
@@ -21,7 +21,8 @@ class DashboardController extends Controller
         $unverifiedCount = Order::where('payment_status', 'waiting_verification')->count();
 
         // Low stock products count
-        $lowStockCount = Product::where('stock', '<=', 10)->count();
+        $lowStockCount = Product::where('stock', '<=', Product::LOW_STOCK)->count();
+        $lowStockNames = Product::where('stock', '<=', Product::LOW_STOCK)->orderBy('stock')->take(3)->pluck('name')->implode(', ');
 
         // New customers in last 30 days
         $newCustomersCount = \App\Models\User::where('role', 'customer')->where('created_at', '>=', now()->subDays(30))->count();
@@ -29,31 +30,7 @@ class DashboardController extends Controller
         // Recent pending / processing orders
         $recentOrders = Order::with('user')->whereIn('status', ['pending', 'processing'])->latest()->take(5)->get();
 
-        // 6-month sales data for chart
-        $salesData = Order::select(
-            DB::raw('SUM(total_amount) as total'),
-            DB::raw("DATE_FORMAT(created_at, '%Y-%m') as month")
-        )
-        ->where('payment_status', 'paid')
-        ->where('created_at', '>=', now()->subMonths(6))
-        ->groupBy('month')
-        ->orderBy('month', 'asc')
-        ->get();
-
-        $chartLabels = [];
-        $chartValues = [];
-
-        foreach ($salesData as $data) {
-            $chartLabels[] = date('F Y', strtotime($data->month . '-01'));
-            $chartValues[] = (float) $data->total;
-        }
-
-        if (empty($chartLabels)) {
-            for ($i = 5; $i >= 0; $i--) {
-                $chartLabels[] = now()->subMonths($i)->format('F Y');
-                $chartValues[] = 0.00;
-            }
-        }
+        $week = $reports->summary('mingguan');
 
         return view('admin.dashboard', compact(
             'totalSales',
@@ -62,8 +39,8 @@ class DashboardController extends Controller
             'lowStockCount',
             'newCustomersCount',
             'recentOrders',
-            'chartLabels',
-            'chartValues'
+            'lowStockNames',
+            'week'
         ));
     }
 }

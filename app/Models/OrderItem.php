@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 
-#[Fillable(['order_id', 'product_id', 'quantity', 'price', 'notes'])]
+#[Fillable(['order_id', 'product_id', 'product_name', 'quantity', 'price', 'notes'])]
 class OrderItem extends Model
 {
     use HasFactory;
@@ -23,7 +23,7 @@ class OrderItem extends Model
 
     public function product()
     {
-        return $this->belongsTo(Product::class);
+        return $this->belongsTo(Product::class)->withDefault();
     }
 
     public function getSubtotalAttribute()

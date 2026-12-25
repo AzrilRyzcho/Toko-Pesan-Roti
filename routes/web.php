@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
+use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\SettingController;
 
 // Profile Controller
@@ -26,7 +27,7 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/shop', [CustomerProductController::class, 'index'])->name('shop');
 Route::get('/shop/{slug}', [CustomerProductController::class, 'show'])->name('shop.show');
 
-// Admin Login Custom Route (Figma Screenshot 1)
+// Admin Login Custom Route
 Route::get('/admin/login', function () {
     if (auth()->check() && auth()->user()->isAdmin()) {
         return redirect()->route('admin.dashboard');
@@ -55,7 +56,6 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/cart', [CartController::class, 'store'])->name('cart.store');
     Route::patch('/cart/{id}', [CartController::class, 'update'])->name('cart.update');
     Route::delete('/cart/{id}', [CartController::class, 'destroy'])->name('cart.destroy');
-    Route::post('/cart/clear', [CartController::class, 'clear'])->name('cart.clear');
 
     // Customer Checkout
     Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
@@ -71,6 +71,7 @@ Route::middleware(['auth'])->group(function () {
         }
         return view('customer.order-status', compact('order'));
     })->name('orders.status-tracking');
+    Route::post('/orders/{id}/cancel', [CustomerOrderController::class, 'cancel'])->name('orders.cancel');
     Route::post('/orders/{id}/proof', [CustomerOrderController::class, 'uploadProof'])->name('orders.proof');
 
     // Favorites / Wishlist
@@ -87,12 +88,12 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // Categories CRUD (Resource Controller)
-    Route::resource('categories', CategoryController::class);
+    Route::resource('categories', CategoryController::class)->except('show');
 
     // Products CRUD (Resource Controller)
-    Route::resource('products', AdminProductController::class);
+    Route::resource('products', AdminProductController::class)->except('show');
 
-    // Stock Management (Figma Screenshot 5)
+    // Stock Management
     Route::get('/stock', function (\Illuminate\Http\Request $request) {
         $query = \App\Models\Product::with('category');
         
@@ -101,22 +102,24 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         }
 
         if ($request->get('filter') === 'low') {
-            $query->where('stock', '<=', 10);
+            $query->where('stock', '<=', \App\Models\Product::LOW_STOCK);
         }
 
-        $products = $query->latest()->paginate(10)->withQueryString();
-        $lowStockProductsCount = \App\Models\Product::where('stock', '<=', 10)->count();
+        // Yang paling perlu diisi ulang di atas
+        $products = $query->orderBy('stock')->orderBy('name')->paginate(10)->withQueryString();
+        $lowStockProductsCount = \App\Models\Product::where('stock', '<=', \App\Models\Product::LOW_STOCK)->count();
         $totalProductsCount = \App\Models\Product::count();
         return view('admin.stock.index', compact('products', 'lowStockProductsCount', 'totalProductsCount'));
     })->name('stock.index');
+    Route::post('/stock/{product}', [AdminProductController::class, 'adjustStock'])->name('stock.update');
 
-    // Orders Management (Figma Screenshot 1 - Turn 7)
+    // Orders Management
     Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{id}', [AdminOrderController::class, 'show'])->name('orders.show');
     Route::post('/orders/{id}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.status');
     Route::post('/orders/{id}/verify-payment', [AdminOrderController::class, 'verifyPayment'])->name('orders.verify-payment');
 
-    // Verifikasi Pembayaran Tab (Figma Screenshot 2 - Turn 7)
+    // Verifikasi Pembayaran Tab
     Route::get('/verify-payments', function () {
         $pendingOrders = \App\Models\Order::with(['user', 'items.product'])->where('payment_status', 'waiting_verification')->latest()->paginate(10);
         return view('admin.orders.verify', compact('pendingOrders'));
@@ -127,15 +130,17 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/customers/{id}/toggle-status', [AdminCustomerController::class, 'toggleStatus'])->name('customers.toggle-status');
     Route::get('/customers/export', [AdminCustomerController::class, 'exportCsv'])->name('customers.export');
 
+    // Product Reviews
+    Route::resource('reviews', ReviewController::class)->only(['index', 'destroy']);
+
     // Website Settings
     Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
     Route::post('/settings', [SettingController::class, 'update'])->name('settings.update');
 
-    // Sales Reports (Figma Screenshot 5 - Turn 7)
-    Route::get('/reports', function () {
-        $totalSales = \App\Models\Order::where('payment_status', 'paid')->sum('total_amount');
-        $orders = \App\Models\Order::with('user')->where('payment_status', 'paid')->latest()->paginate(10);
-        return view('admin.reports.index', compact('totalSales', 'orders'));
+    // Sales Reports
+    Route::get('/reports', function (\Illuminate\Http\Request $request, \App\Services\ReportService $reports) {
+        $period = array_key_exists($request->query('period', ''), $reports::PERIODS) ? $request->query('period') : 'mingguan';
+        return view('admin.reports.index', ['period' => $period, 'report' => $reports->summary($period)]);
     })->name('reports.index');
 });
 

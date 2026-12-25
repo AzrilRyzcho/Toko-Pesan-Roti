@@ -22,14 +22,20 @@ window.showAlert = (title, text, icon = 'info') => {
     });
 };
 
-window.confirmDelete = (title, text, confirmButtonText = 'Yes, delete it!') => {
-    return Swal.fire({
-        title: title,
-        text: text,
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#4a3728',
-        cancelButtonColor: '#c5a880',
-        confirmButtonText: confirmButtonText
-    });
-};
+// Tema gelap/terang. Pilihan diingat per browser, awalnya terang
+const root = document.documentElement;
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-theme-toggle]')) return;
+    root.dataset.bsTheme = root.dataset.bsTheme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('theme', root.dataset.bsTheme); } catch (err) {}
+});
+
+// Laporan selalu dicetak dengan tema terang
+let themeBeforePrint;
+window.addEventListener('beforeprint', () => {
+    themeBeforePrint = root.dataset.bsTheme;
+    root.dataset.bsTheme = 'light';
+});
+window.addEventListener('afterprint', () => {
+    root.dataset.bsTheme = themeBeforePrint;
+});

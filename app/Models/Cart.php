@@ -20,11 +20,4 @@ class Cart extends Model
     {
         return $this->hasMany(CartItem::class);
     }
-
-    public function getTotalAmountAttribute()
-    {
-        return $this->items->sum(function($item) {
-            return $item->quantity * $item->product->price;
-        });
-    }
 }

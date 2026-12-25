@@ -6,6 +6,8 @@ use Illuminate\Support\Facades\Storage;
 
 class SettingService
 {
+    public const DAYS = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+
     protected static string $filePath = 'settings.json';
 
     public static function defaults(): array
@@ -17,8 +19,13 @@ class SettingService
             'contact_email' => 'halo@tokopesanroti.com',
             'whatsapp_number' => '+62 812-3456-7890',
             'store_address' => 'Jl. Kenangan Manis No. 42, RT 03/RW 05, Kel. Roti Kismis, Kec. Oven Panas, Kota Bandung, Jawa Barat 40123',
+            // Kosong sampai admin menyimpan, supaya jam contoh tidak tampil ke pelanggan
+            'opening_hours' => [],
+            'bank_name' => '',
+            'bank_account_number' => '',
+            'bank_account_name' => '',
+            'qris_image' => '',
             'shipping_fee' => 15000,
-            'free_shipping_km' => 5,
             'shipping_notes' => 'Pengiriman dilakukan setiap hari mulai pukul 10.00 WIB. Pesanan di atas jam 15.00 WIB akan dikirim keesokan harinya.',
         ];
     }
@@ -37,6 +44,14 @@ class SettingService
     {
         $all = self::all();
         return $all[$key] ?? $default;
+    }
+
+    // wa.me hanya menerima angka dengan kode negara: 0812... jadi 62812...
+    public static function whatsappUrl(): string
+    {
+        $digits = preg_replace('/\D/', '', self::get('whatsapp_number'));
+
+        return 'https://wa.me/' . preg_replace('/^0/', '62', $digits);
     }
 
     public static function setMany(array $settings): void

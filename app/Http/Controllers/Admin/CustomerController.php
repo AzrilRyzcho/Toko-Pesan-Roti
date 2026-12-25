@@ -11,37 +11,7 @@ class CustomerController extends Controller
 {
     public function index(Request $request)
     {
-        $query = User::where('role', 'customer')->with('orders');
-
-        // Search Filter
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%")
-                  ->orWhere('phone', 'like', "%{$search}%");
-            });
-        }
-
-        // Status Filter
-        if ($request->filled('status')) {
-            if ($request->status === 'active') {
-                $query->where('is_active', true);
-            } elseif ($request->status === 'inactive') {
-                $query->where('is_active', false);
-            }
-        }
-
-        // Order Count Filter
-        if ($request->filled('order_filter')) {
-            if ($request->order_filter === 'has_orders') {
-                $query->has('orders');
-            } elseif ($request->order_filter === 'no_orders') {
-                $query->doesntHave('orders');
-            }
-        }
-
-        $customers = $query->latest()->paginate(10)->withQueryString();
+        $customers = $this->filtered($request)->latest()->paginate(10)->withQueryString();
 
         return view('admin.customers.index', compact('customers'));
     }
@@ -58,26 +28,7 @@ class CustomerController extends Controller
 
     public function exportCsv(Request $request)
     {
-        $query = User::where('role', 'customer')->with('orders');
-
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%")
-                  ->orWhere('phone', 'like', "%{$search}%");
-            });
-        }
-
-        if ($request->filled('status')) {
-            if ($request->status === 'active') {
-                $query->where('is_active', true);
-            } elseif ($request->status === 'inactive') {
-                $query->where('is_active', false);
-            }
-        }
-
-        $customers = $query->latest()->get();
+        $customers = $this->filtered($request)->latest()->get();
 
         $filename = "Daftar_Pelanggan_Toko_Roti_" . date('Y-m-d') . ".csv";
 
@@ -107,14 +58,13 @@ class CustomerController extends Controller
             ]);
 
             foreach ($customers as $c) {
-                $totalSpend = $c->orders->sum('total_amount');
                 fputcsv($file, [
                     '#CUST-00' . $c->id,
                     $c->name,
                     $c->email,
                     $c->phone ?: '-',
                     $c->orders->count() . ' Pesanan',
-                    number_format($totalSpend, 0, ',', '.'),
+                    number_format($c->total_spent ?? 0, 0, ',', '.'),
                     $c->is_active ? 'Aktif' : 'Nonaktif (Diblokir)',
                     $c->created_at->format('d/m/Y H:i')
                 ]);
@@ -124,5 +74,42 @@ class CustomerController extends Controller
         };
 
         return response()->stream($callback, 200, $headers);
+    }
+
+    private function filtered(Request $request)
+    {
+        $query = User::where('role', 'customer')
+            ->with(['orders' => fn ($q) => $q->latest()])
+            ->withSum(['orders as total_spent' => fn ($q) => $q->sold()], 'total_amount');
+
+        // Search Filter
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%")
+                  ->orWhere('phone', 'like', "%{$search}%");
+            });
+        }
+
+        // Status Filter
+        if ($request->filled('status')) {
+            if ($request->status === 'active') {
+                $query->where('is_active', true);
+            } elseif ($request->status === 'inactive') {
+                $query->where('is_active', false);
+            }
+        }
+
+        // Order Count Filter
+        if ($request->filled('order_filter')) {
+            if ($request->order_filter === 'has_orders') {
+                $query->has('orders');
+            } elseif ($request->order_filter === 'no_orders') {
+                $query->doesntHave('orders');
+            }
+        }
+
+        return $query;
     }
 }

@@ -59,10 +59,7 @@
                                 <tr>
                                     <td style="width: 60px;" class="border-light">
                                          @if($item->product->image)
-                                             @php
-                                                 $ordImg = str_starts_with($item->product->image ?? '', 'http') ? $item->product->image : (str_starts_with($item->product->image, 'images/') ? asset($item->product->image) : asset('storage/' . $item->product->image));
-                                             @endphp
-                                             <img src="{{ $ordImg }}" class="rounded" alt="{{ $item->product->name }}" style="width: 50px; height: 50px; object-fit: cover;" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&q=80&w=800';">
+                                             <x-product-image :product="$item->product" class="rounded" alt="{{ $item->product_name }}" style="width: 50px; height: 50px; object-fit: cover;" />
                                         @else
                                             <div class="bg-light rounded d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
                                                 <i class="fa-solid fa-image text-muted fs-6"></i>
@@ -70,7 +67,7 @@
                                         @endif
                                     </td>
                                     <td class="border-light">
-                                        <h6 class="font-serif fw-bold text-primary mb-0 small">{{ $item->product->name }}</h6>
+                                        <h6 class="font-serif fw-bold text-primary mb-0 small">{{ $item->product_name }}</h6>
                                         @if($item->notes)
                                             <span class="d-block text-gold" style="font-size: 0.7rem;">Note: "{{ $item->notes }}"</span>
                                         @endif
@@ -90,7 +87,11 @@
                     </table>
                 </div>
 
-                <div class="d-flex justify-content-between align-items-center pt-3 border-top border-light">
+                <div class="d-flex justify-content-between small text-muted pt-3 border-top border-light">
+                    <span>Ongkir</span>
+                    <span>Rp {{ number_format($order->shipping_fee, 0, ',', '.') }}</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center pt-2">
                     <span class="font-serif fw-bold text-primary fs-5">Total Tagihan</span>
                     <span class="font-serif fw-bold text-primary fs-4">Rp {{ number_format($order->total_amount, 0, ',', '.') }}</span>
                 </div>
@@ -106,7 +107,7 @@
                 <div class="mb-3">
                     <span class="text-muted small d-block mb-1">Status Saat Ini</span>
                     <span class="badge fs-6 {{ $order->status_badge_class }} py-2 px-3">
-                        {{ Str::upper($order->status) }}
+                        {{ $order->status_label }}
                     </span>
                 </div>
 
@@ -115,10 +116,10 @@
                     <label for="status" class="form-label fw-semibold text-primary small">Ubah Status Pesanan</label>
                     <div class="input-group">
                         <select name="status" id="status" class="form-select form-select-sm">
-                            <option value="pending" {{ $order->status === 'pending' ? 'selected' : '' }}>PENDING (Menunggu)</option>
-                            <option value="processing" {{ $order->status === 'processing' ? 'selected' : '' }}>PROCESSING (Sedang Dipanggang/Diproses)</option>
-                            <option value="completed" {{ $order->status === 'completed' ? 'selected' : '' }}>COMPLETED (Selesai/Dikirim)</option>
-                            <option value="cancelled" {{ $order->status === 'cancelled' ? 'selected' : '' }}>CANCELLED (Batal - Stok Dikembalikan)</option>
+                            <option value="pending" {{ $order->status === 'pending' ? 'selected' : '' }}>Menunggu</option>
+                            <option value="processing" {{ $order->status === 'processing' ? 'selected' : '' }}>Diproses</option>
+                            <option value="completed" {{ $order->status === 'completed' ? 'selected' : '' }}>Selesai</option>
+                            <option value="cancelled" {{ $order->status === 'cancelled' ? 'selected' : '' }}>Dibatalkan (stok dikembalikan)</option>
                         </select>
                         <button type="submit" class="btn btn-caramel btn-sm">Update</button>
                     </div>
@@ -132,7 +133,7 @@
                 <div class="mb-3">
                     <span class="text-muted small d-block mb-1">Status Pembayaran</span>
                     <span class="badge fs-6 {{ $order->payment_status_badge_class }} py-2 px-3">
-                        {{ Str::title(str_replace('_', ' ', $order->payment_status)) }}
+                        {{ $order->payment_status_label }}
                     </span>
                 </div>
 

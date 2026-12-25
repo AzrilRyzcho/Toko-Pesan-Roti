@@ -1,4 +1,5 @@
 @extends('layouts.app')
+@section('title', 'Konfirmasi Pembayaran')
 
 @section('hide_navbar', true)
 @section('hide_footer', true)
@@ -6,8 +7,8 @@
 @section('content')
 <div class="min-vh-100 d-flex flex-column align-items-center justify-content-center py-5 bg-bakery-cream">
     <div class="card card-figma border-0 shadow-sm p-0 overflow-hidden w-100" style="max-width: 520px;">
-        <!-- Header Box (Soft Cream Yellow - Figma Screenshot 2) -->
-        <div class="p-4 text-center border-bottom border-light" style="background-color: #F8F2E6;">
+        <!-- Header Box -->
+        <div class="p-4 text-center border-bottom border-light" style="background-color: var(--tk-soft-2);">
             <div class="rounded-circle bg-white d-flex align-items-center justify-content-center mx-auto mb-2 shadow-sm" style="width: 52px; height: 52px;">
                 <i class="fa-solid fa-receipt text-caramel fs-4"></i>
             </div>
@@ -31,69 +32,51 @@
                 </div>
             @endif
 
-            <!-- Total Amount Highlight Box (Figma Screenshot 2) -->
-            <div class="p-3 rounded-3 d-flex justify-content-between align-items-center mb-4" style="background-color: #FAF6ED; border: 1px solid #EADBCE;">
+            <!-- Total Amount Highlight Box -->
+            <div class="p-3 rounded-3 d-flex justify-content-between align-items-center mb-4" style="background-color: var(--tk-input); border: 1px solid var(--tk-line);">
                 <span class="text-uppercase fw-bold text-muted small" style="font-size: 0.72rem; letter-spacing: 0.5px;">TOTAL PEMBAYARAN</span>
                 <span class="fw-bold text-caramel fs-4">Rp {{ number_format($order->total_amount, 0, ',', '.') }}</span>
             </div>
 
-            <!-- Pilih Metode Pembayaran Tabs -->
-            <div class="mb-4">
-                <label class="form-label fw-bold text-primary small mb-2">Pilih Metode Pembayaran</label>
-                <div class="row g-2">
-                    <div class="col-6">
-                        <div id="tab-bank" class="card p-2 text-center cursor-pointer" style="background-color: #FAF6ED; border: 1.5px solid #C89D7C; border-radius: 8px;" onclick="switchPaymentMethod('bank')">
-                            <span class="fw-bold text-primary small"><i class="fa-solid fa-building-columns me-1 text-caramel"></i> Transfer Bank</span>
-                        </div>
+            @if($order->shipping_fee > 0)
+                <p class="text-muted small mt-n3 mb-4">Termasuk ongkir Rp {{ number_format($order->shipping_fee, 0, ',', '.') }}</p>
+            @endif
+
+            @if($settings['bank_account_number'])
+                <div class="card p-3 rounded-3 mb-4" style="background-color: var(--tk-surface); border: 1px solid var(--tk-line);">
+                    <span class="text-muted text-uppercase fw-bold d-block mb-1" style="font-size: 0.68rem; letter-spacing: 0.5px;">TRANSFER KE REKENING:</span>
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <h6 class="fw-bold text-primary mb-0">Bank {{ $settings['bank_name'] }}</h6>
+                        <button type="button" class="btn btn-link text-caramel p-0 small text-decoration-none" data-rekening="{{ $settings['bank_account_number'] }}" onclick="copyNoRek(this.dataset.rekening)">
+                            <i class="fa-regular fa-copy me-1"></i> <span id="copy-btn-text">Salin</span>
+                        </button>
                     </div>
-                    <div class="col-6">
-                        <div id="tab-ewallet" class="card p-2 text-center cursor-pointer opacity-75" style="background-color: #FFFFFF; border: 1px solid #EADBCE; border-radius: 8px;" onclick="switchPaymentMethod('ewallet')">
-                            <span class="fw-semibold text-muted small"><i class="fa-solid fa-wallet me-1"></i> E-Wallet / QRIS</span>
-                        </div>
-                    </div>
+                    <div class="fw-bold text-primary fs-4 mb-1">{{ $settings['bank_account_number'] }}</div>
+                    <span class="text-muted small d-block mb-2" style="font-size: 0.78rem;">a.n. {{ $settings['bank_account_name'] }}</span>
+                    <span class="text-muted small">Transfer nominal persis <strong>Rp {{ number_format($order->total_amount, 0, ',', '.') }}</strong>, lalu simpan buktinya.</span>
                 </div>
-            </div>
+            @endif
 
-            <!-- Transfer Details Box (Bank) -->
-            <div id="payment-bank-box" class="card p-3 rounded-3 mb-4" style="background-color: #FFFFFF; border: 1px solid #EADBCE;">
-                <span class="text-muted text-uppercase fw-bold d-block mb-1" style="font-size: 0.68rem; letter-spacing: 0.5px;">TRANSFER KE REKENING:</span>
-                <div class="d-flex justify-content-between align-items-center mb-1">
-                    <h6 class="fw-bold text-primary mb-0">Bank BCA</h6>
-                    <button type="button" class="btn btn-link text-caramel p-0 small text-decoration-none" onclick="copyNoRek('1234567890')">
-                        <i class="fa-regular fa-copy me-1"></i> <span id="copy-btn-text">Salin</span>
-                    </button>
+            @if($settings['qris_image'])
+                <div class="card p-3 rounded-3 mb-4 text-center" style="background-color: var(--tk-surface); border: 1px solid var(--tk-line);">
+                    <span class="text-muted text-uppercase fw-bold d-block mb-2" style="font-size: 0.68rem; letter-spacing: 0.5px;">SCAN QRIS</span>
+                    <img src="{{ asset('storage/' . $settings['qris_image']) }}" alt="Kode QRIS {{ $settings['store_name'] }}" class="img-fluid rounded mx-auto mb-2" style="max-width: 260px;">
+                    <span class="text-muted small">Masukkan nominal <strong>Rp {{ number_format($order->total_amount, 0, ',', '.') }}</strong></span>
                 </div>
-                <div class="fw-bold text-primary fs-4 mb-1">123 456 7890</div>
-                <span class="text-muted small d-block mb-3" style="font-size: 0.78rem;">a.n. Toko Pesan Roti</span>
+            @endif
 
-                <hr class="border-secondary opacity-25 my-2">
-
-                <span class="fw-bold text-primary small d-block mb-2" style="font-size: 0.75rem;">INSTRUKSI TRANSFER:</span>
-                <ol class="text-muted small ps-3 mb-0" style="font-size: 0.78rem; line-height: 1.6;">
-                    <li>Buka aplikasi m-banking atau kunjungi ATM terdekat.</li>
-                    <li>Pilih menu <strong>Transfer</strong> antar bank atau sesama BCA.</li>
-                    <li>Masukkan nomor rekening <strong>123 456 7890</strong>.</li>
-                    <li>Masukkan nominal persis: <strong>Rp {{ number_format($order->total_amount, 0, ',', '.') }}</strong>.</li>
-                    <li>Simpan bukti transfer Anda.</li>
-                </ol>
-            </div>
-
-            <!-- E-Wallet / QRIS Box -->
-            <div id="payment-ewallet-box" class="card p-3 rounded-3 mb-4 d-none text-center" style="background-color: #FFFFFF; border: 1px solid #EADBCE;">
-                <span class="text-muted text-uppercase fw-bold d-block mb-2" style="font-size: 0.68rem; letter-spacing: 0.5px;">SCAN QRIS / E-WALLET</span>
-                <div class="p-2 bg-light rounded-3 d-inline-block mx-auto mb-2 border border-secondary-subtle">
-                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=TOKO-PESAN-ROTI-PAYMENT-{{ $order->order_code }}" alt="QRIS Payment" class="img-fluid rounded" style="width: 160px; height: 160px;">
+            @if(!$settings['bank_account_number'] && !$settings['qris_image'])
+                <div class="alert alert-warning small" role="alert">
+                    Metode pembayaran belum diatur. Hubungi toko di WhatsApp {{ $settings['whatsapp_number'] }} sebelum membayar.
                 </div>
-                <span class="fw-bold text-primary d-block small mb-1">Gopay / OVO / DANA / ShopeePay</span>
-                <span class="text-muted small d-block mb-2" style="font-size: 0.78rem;">a.n. Toko Pesan Roti (0812-3456-7890)</span>
-            </div>
+            @endif
 
             <!-- Unggah Bukti Transfer Dropzone Form -->
             <form action="{{ route('orders.proof', $order->id) }}" method="POST" enctype="multipart/form-data" onsubmit="return validatePaymentForm()">
                 @csrf
                 <div class="mb-4">
                     <label class="form-label fw-bold text-primary small mb-2">Unggah Bukti Pembayaran <span class="text-danger">*</span></label>
-                    <div class="border border-2 border-dashed rounded-3 p-4 text-center" style="background-color: #FAF6ED; border-color: #EADBCE !important; cursor: pointer;" onclick="document.getElementById('payment_proof').click()">
+                    <div class="border border-2 border-dashed rounded-3 p-4 text-center" style="background-color: var(--tk-input); border-color: var(--tk-line) !important; cursor: pointer;" onclick="document.getElementById('payment_proof').click()">
                         <div id="upload-placeholder">
                             <i class="fa-solid fa-cloud-arrow-up text-caramel fs-2 mb-2"></i>
                             <span class="fw-bold text-primary d-block small mb-1">Klik untuk unggah gambar</span>
@@ -107,11 +90,11 @@
                     </div>
                 </div>
 
-                <!-- Action Buttons (Figma Screenshot 2) -->
+                <!-- Action Buttons -->
                 <div class="row g-2">
                     <div class="col-5">
                         <a href="{{ route('orders.index') }}" class="btn btn-caramel-outline w-100 py-2.5 text-center text-decoration-none">
-                            Batal
+                            Kembali
                         </a>
                     </div>
                     <div class="col-7">
@@ -121,42 +104,18 @@
                     </div>
                 </div>
             </form>
+
+            @if($order->is_cancellable && $order->user_id === auth()->id())
+                <form action="{{ route('orders.cancel', $order->id) }}" method="POST" class="text-center mt-3" onsubmit="return confirm('Batalkan pesanan ini? Jangan batalkan jika Anda sudah transfer.')">
+                    @csrf
+                    <button type="submit" class="btn btn-sm text-danger text-decoration-underline">Batalkan Pesanan</button>
+                </form>
+            @endif
         </div>
     </div>
 </div>
 
 <script>
-function switchPaymentMethod(type) {
-    const bankTab = document.getElementById('tab-bank');
-    const ewalletTab = document.getElementById('tab-ewallet');
-    const bankBox = document.getElementById('payment-bank-box');
-    const ewalletBox = document.getElementById('payment-ewallet-box');
-
-    if (type === 'ewallet') {
-        ewalletTab.className = 'card p-2 text-center cursor-pointer';
-        ewalletTab.style = 'background-color: #FAF6ED; border: 1.5px solid #C89D7C; border-radius: 8px;';
-        ewalletTab.querySelector('span').className = 'fw-bold text-primary small';
-
-        bankTab.className = 'card p-2 text-center cursor-pointer opacity-75';
-        bankTab.style = 'background-color: #FFFFFF; border: 1px solid #EADBCE; border-radius: 8px;';
-        bankTab.querySelector('span').className = 'fw-semibold text-muted small';
-
-        bankBox.classList.add('d-none');
-        ewalletBox.classList.remove('d-none');
-    } else {
-        bankTab.className = 'card p-2 text-center cursor-pointer';
-        bankTab.style = 'background-color: #FAF6ED; border: 1.5px solid #C89D7C; border-radius: 8px;';
-        bankTab.querySelector('span').className = 'fw-bold text-primary small';
-
-        ewalletTab.className = 'card p-2 text-center cursor-pointer opacity-75';
-        ewalletTab.style = 'background-color: #FFFFFF; border: 1px solid #EADBCE; border-radius: 8px;';
-        ewalletTab.querySelector('span').className = 'fw-semibold text-muted small';
-
-        ewalletBox.classList.add('d-none');
-        bankBox.classList.remove('d-none');
-    }
-}
-
 function copyNoRek(noRek) {
     navigator.clipboard.writeText(noRek);
     const copyBtnText = document.getElementById('copy-btn-text');

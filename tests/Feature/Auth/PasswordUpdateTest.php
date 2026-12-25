@@ -31,6 +31,28 @@ class PasswordUpdateTest extends TestCase
         $this->assertTrue(Hash::check('new-password', $user->refresh()->password));
     }
 
+    public function test_form_is_available_to_customer_and_admin(): void
+    {
+        $this->actingAs(User::factory()->create())->get('/profile')->assertOk()->assertSee('Ulangi Password Baru');
+        $this->actingAs(User::factory()->create(['role' => 'admin']))->get('/admin/settings')->assertOk()->assertSee('Ulangi Password Baru');
+    }
+
+    public function test_changing_password_keeps_this_session_and_ends_the_others(): void
+    {
+        $user = User::factory()->create();
+        $login = fn (string $password) => $this->post('/login', ['email' => $user->email, 'password' => $password]);
+
+        $login('password');
+        $this->get('/profile')->assertOk();
+        $this->put('/password', ['current_password' => 'password', 'password' => 'new-password', 'password_confirmation' => 'new-password'])->assertSessionHasNoErrors();
+        $this->get('/profile')->assertOk();
+
+        // Password diganti dari perangkat lain: sesi ini ikut berakhir
+        $user->refresh()->update(['password' => 'dari-perangkat-lain']);
+        $this->app['auth']->forgetGuards();
+        $this->get('/profile')->assertRedirect('/login');
+    }
+
     public function test_correct_password_must_be_provided_to_update_password(): void
     {
         $user = User::factory()->create();

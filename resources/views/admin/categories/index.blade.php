@@ -1,25 +1,16 @@
 @extends('layouts.admin')
 
-@section('title', '')
+@section('title', 'Kategori')
 
 @section('content')
 <div class="container-fluid p-0">
-    <!-- Header Row (Figma Screenshot 3) -->
+    <!-- Header Row -->
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
         <div>
-            <h3 class="font-serif fw-bold text-primary mb-1">Kelola Kategori</h3>
             <p class="text-muted small mb-0">Atur pengelompokan produk toko roti Anda.</p>
         </div>
 
         <div class="d-flex align-items-center gap-2">
-            <!-- Search input -->
-            <div class="input-group" style="width: 240px;">
-                <span class="input-group-text bg-white border-secondary-subtle text-muted">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                </span>
-                <input type="text" class="form-control bg-white border-secondary-subtle small" placeholder="Cari kategori...">
-            </div>
-
             <!-- Button + Tambah Kategori -->
             <button class="btn btn-caramel px-3 py-2 rounded-3 text-nowrap" data-bs-toggle="modal" data-bs-target="#createCategoryModal">
                 <i class="fa-solid fa-plus me-1"></i> Tambah Kategori
@@ -27,7 +18,7 @@
         </div>
     </div>
 
-    <!-- Table Card (Figma Screenshot 3) -->
+    <!-- Table Card -->
     <div class="card card-figma border-0 shadow-sm p-0 overflow-hidden">
         <div class="table-responsive">
             <table class="table align-middle table-hover mb-0">
@@ -50,7 +41,7 @@
                                 </div>
                             </td>
                             <td class="text-center py-3">
-                                <span class="badge py-1.5 px-3 rounded-pill" style="background-color: #FAF6ED; color: #593E22; border: 1px solid #EADBCE;">
+                                <span class="badge py-1.5 px-3 rounded-pill" style="background-color: var(--tk-input); color: var(--tk-ink-2); border: 1px solid var(--tk-line);">
                                     {{ $category->products_count ?? $category->products->count() }} Produk
                                 </span>
                             </td>
@@ -101,16 +92,9 @@
             </table>
         </div>
 
-        <!-- Table Footer Pagination -->
-        <div class="p-3 bg-white d-flex justify-content-between align-items-center border-top border-light">
-            <span class="text-muted small" style="font-size: 0.78rem;">
-                Menampilkan 1 hingga {{ $categories->count() }} dari {{ $categories->count() }} kategori
-            </span>
-            <div class="d-flex gap-1">
-                <button class="btn btn-light btn-sm small px-3 text-muted" disabled>Sebelumnya</button>
-                <button class="btn btn-light btn-sm small px-3 text-muted" disabled>Selanjutnya</button>
-            </div>
-        </div>
+        @if($categories->hasPages())
+            <div class="p-3 border-top border-light">{{ $categories->links('pagination::bootstrap-5') }}</div>
+        @endif
     </div>
 </div>
 

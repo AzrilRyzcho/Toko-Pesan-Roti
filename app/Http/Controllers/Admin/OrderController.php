@@ -32,7 +32,7 @@ class OrderController extends Controller
 
         if ($request->has('status') && $request->status != '') {
             if ($request->status === 'unpaid') {
-                $query->whereIn('payment_status', ['unpaid', 'waiting_verification']);
+                $query->whereIn('payment_status', ['unpaid', 'waiting_verification'])->where('status', '!=', 'cancelled');
             } else {
                 $query->where('status', $request->status);
             }
@@ -57,8 +57,8 @@ class OrderController extends Controller
                         $order->user->name ?? 'Pelanggan',
                         $order->created_at->format('Y-m-d H:i'),
                         $order->total_amount,
-                        $order->payment_status,
-                        $order->status
+                        $order->payment_status_label,
+                        $order->status_label
                     ]);
                 }
                 fclose($file);
@@ -81,7 +81,7 @@ class OrderController extends Controller
     {
         $request->validate([
             'action' => 'required|in:approve,reject',
-            'reject_reason' => 'nullable|required_if:action,reject|string|max:255'
+            'reject_reason' => 'nullable|string|max:255'
         ]);
 
         try {

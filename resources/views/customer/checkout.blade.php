@@ -1,10 +1,11 @@
 @extends('layouts.app')
+@section('title', 'Checkout')
 
 @section('hide_navbar', true)
 
 @section('content')
 <div class="container py-4">
-    <!-- Header with Back Button (Figma Style) -->
+    <!-- Header with Back Button -->
     <div class="mb-4 pt-2">
         <a href="{{ route('cart.index') }}" class="text-muted small text-decoration-none d-inline-block mb-2">
             <i class="fa-solid fa-arrow-left me-1"></i> Kembali ke Keranjang
@@ -18,6 +19,15 @@
         <div class="col-lg-7">
             <form action="{{ route('checkout.store') }}" method="POST" id="checkout-form">
                 @csrf
+                @if($errors->any())
+                    <div class="alert alert-danger small py-2 px-3 mb-3 rounded-3" role="alert">
+                        <ul class="mb-0 ps-3">
+                            @foreach($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
                 <input type="hidden" name="delivery_type" id="delivery_type" value="delivery">
 
                 <!-- Opsi Penerimaan Card -->
@@ -37,12 +47,12 @@
                             <div id="option-pickup" class="card p-3 border-light bg-light cursor-pointer text-center opacity-75" onclick="selectDeliveryOption('pickup')">
                                 <i class="fa-solid fa-store text-muted mb-1 fs-5"></i>
                                 <span class="fw-semibold text-muted small d-block">Ambil di Toko</span>
-                                <span class="text-muted" style="font-size: 0.7rem;">Kunjungi gerai terdekat</span>
+                                <span class="text-muted" style="font-size: 0.7rem;">Ambil sendiri di toko kami</span>
                             </div>
                         </div>
                     </div>
 
-                    <div id="address-section">
+                    <fieldset id="address-section">
                         <h6 class="font-serif fw-bold text-primary mb-3">Alamat Pengiriman</h6>
 
                         <!-- First & Last Name -->
@@ -53,12 +63,12 @@
                         @endphp
                         <div class="row g-3 mb-3">
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold text-primary small">Nama Depan</label>
-                                <input type="text" class="form-control form-control-figma" value="{{ $firstName }}" required>
+                                <label for="first_name" class="form-label fw-semibold text-primary small">Nama Depan</label>
+                                <input type="text" id="first_name" name="first_name" class="form-control form-control-figma" value="{{ old('first_name', $firstName) }}" maxlength="100" required>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold text-primary small">Nama Belakang</label>
-                                <input type="text" class="form-control form-control-figma" value="{{ $lastName }}">
+                                <label for="last_name" class="form-label fw-semibold text-primary small">Nama Belakang</label>
+                                <input type="text" id="last_name" name="last_name" class="form-control form-control-figma" value="{{ old('last_name', $lastName) }}" maxlength="100">
                             </div>
                         </div>
 
@@ -71,21 +81,21 @@
                         <!-- City & Zip -->
                         <div class="row g-3 mb-3">
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold text-primary small">Kota / Kabupaten</label>
-                                <input type="text" class="form-control form-control-figma" value="Jakarta Selatan">
+                                <label for="city" class="form-label fw-semibold text-primary small">Kota / Kabupaten</label>
+                                <input type="text" id="city" name="city" class="form-control form-control-figma" value="{{ old('city') }}" maxlength="100" required>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold text-primary small">Kode Pos</label>
-                                <input type="text" class="form-control form-control-figma" value="12345">
+                                <label for="postal_code" class="form-label fw-semibold text-primary small">Kode Pos</label>
+                                <input type="text" id="postal_code" name="postal_code" class="form-control form-control-figma" value="{{ old('postal_code') }}" inputmode="numeric" maxlength="5" required>
                             </div>
                         </div>
 
                         <!-- Phone Number -->
                         <div class="mb-2">
-                            <label class="form-label fw-semibold text-primary small">Nomor Telepon</label>
-                            <input type="text" class="form-control form-control-figma" value="{{ $user->phone ?: '081234567890' }}" required>
+                            <label for="phone" class="form-label fw-semibold text-primary small">Nomor Telepon</label>
+                            <input type="text" id="phone" name="phone" class="form-control form-control-figma" value="{{ old('phone', $user->phone) }}" inputmode="tel" placeholder="08xxxxxxxxxx" required>
                         </div>
-                    </div>
+                    </fieldset>
                 </div>
 
                 <!-- Catatan Card -->
@@ -107,16 +117,7 @@
                         <div class="d-flex align-items-center justify-content-between">
                             <div class="d-flex align-items-center gap-2">
                                 <div class="rounded overflow-hidden flex-shrink-0" style="width: 50px; height: 50px;">
-                                     @php
-                                         if (str_starts_with($item->product->image ?? '', 'http')) {
-                                             $itemImg = $item->product->image;
-                                         } elseif ($item->product && $item->product->image) {
-                                             $itemImg = str_starts_with($item->product->image, 'images/') ? asset($item->product->image) : asset('storage/' . $item->product->image);
-                                         } else {
-                                             $itemImg = 'https://images.unsplash.com/photo-1549931319-a545dcf3bc73?auto=format&fit=crop&q=80&w=200';
-                                         }
-                                     @endphp
-                                     <img src="{{ $itemImg }}" class="w-100 h-100" alt="{{ $item->product->name ?? 'Produk' }}" style="object-fit: cover;" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&q=80&w=800';">
+                                     <x-product-image :product="$item->product" class="w-100 h-100" style="object-fit: cover;" />
                                 </div>
                                 <div>
                                     <h6 class="fw-bold text-primary mb-0 small">{{ $item->product->name ?? 'Produk' }}</h6>
@@ -129,7 +130,6 @@
                 </div>
 
                 @php
-                    $shippingFee = 15000;
                     $grandTotal = $totalAmount + $shippingFee;
                 @endphp
 
@@ -153,10 +153,6 @@
                 <button type="submit" form="checkout-form" class="btn btn-caramel w-100 py-3 mb-3">
                     Lanjut ke Pembayaran <i class="fa-solid fa-arrow-right ms-1"></i>
                 </button>
-
-                <div class="text-center text-muted small" style="font-size: 0.75rem;">
-                    <i class="fa-solid fa-lock me-1"></i> Transaksi Anda aman dan terenkripsi
-                </div>
             </div>
         </div>
     </div>
@@ -170,9 +166,8 @@ function selectDeliveryOption(type) {
     const shippingFeeText = document.getElementById('shipping-fee-text');
     const grandTotalText = document.getElementById('grand-total-text');
     const addressSection = document.getElementById('address-section');
-    const shippingAddressTextarea = document.getElementById('shipping_address');
 
-    const subtotal = {{ $totalAmount }};
+    const subtotal = @json((float) $totalAmount);
 
     if (type === 'pickup') {
         pickupCard.className = 'card p-3 border-caramel bg-bakery-cream cursor-pointer text-center';
@@ -188,8 +183,7 @@ function selectDeliveryOption(type) {
         grandTotalText.innerText = 'Rp ' + subtotal.toLocaleString('id-ID');
 
         addressSection.style.display = 'none';
-        shippingAddressTextarea.removeAttribute('required');
-        shippingAddressTextarea.value = 'Ambil Langsung di Outlet Toko Pesan Roti (Jl. Bakery Indah No. 1, Jakarta)';
+        addressSection.disabled = true;
     } else {
         deliveryCard.className = 'card p-3 border-caramel bg-bakery-cream cursor-pointer text-center';
         deliveryCard.querySelector('i').className = 'fa-solid fa-truck text-caramel mb-1 fs-5';
@@ -200,14 +194,17 @@ function selectDeliveryOption(type) {
         pickupCard.querySelector('span.small').className = 'fw-semibold text-muted small d-block';
 
         deliveryTypeInput.value = 'delivery';
-        const shippingFee = 15000;
+        const shippingFee = @json($shippingFee);
         shippingFeeText.innerText = 'Rp ' + shippingFee.toLocaleString('id-ID');
         grandTotalText.innerText = 'Rp ' + (subtotal + shippingFee).toLocaleString('id-ID');
 
         addressSection.style.display = 'block';
-        shippingAddressTextarea.setAttribute('required', 'required');
-        shippingAddressTextarea.value = "{{ old('shipping_address', $user->address) }}";
+        addressSection.disabled = false;
     }
 }
+
+@if(old('delivery_type') === 'pickup')
+    selectDeliveryOption('pickup');
+@endif
 </script>
 @endsection

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\CheckoutRequest;
 use App\Services\CartService;
 use App\Services\OrderService;
+use App\Services\SettingService;
 
 class CheckoutController extends Controller
 {
@@ -29,7 +30,8 @@ class CheckoutController extends Controller
         $user = auth()->user();
 
         return view('customer.checkout', array_merge($cartData, [
-            'user' => $user
+            'user' => $user,
+            'shippingFee' => (float) SettingService::get('shipping_fee')
         ]));
     }
 
@@ -37,7 +39,7 @@ class CheckoutController extends Controller
     {
         try {
             $order = $this->orderService->createOrder(
-                $request->shipping_address,
+                $request->fullShippingAddress(),
                 $request->notes
             );
             return redirect()->route('orders.show', $order->id)->with('success', 'Pesanan Anda berhasil dibuat! Silakan lakukan pembayaran.');

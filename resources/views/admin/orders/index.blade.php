@@ -1,16 +1,12 @@
 @extends('layouts.admin')
 
-@section('title', '')
+@section('title', 'Kelola Pesanan')
 
 @section('content')
 <div class="container-fluid p-0">
-    <!-- Top Header Row (Figma Screenshot 1) -->
+    <!-- Top Header Row -->
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
-        <div>
-            <h3 class="font-serif fw-bold text-primary mb-1">Kelola Pesanan</h3>
-        </div>
-
-        <div class="d-flex align-items-center gap-3">
+        <div class="d-flex align-items-center gap-3 ms-md-auto">
             @php
                 $unverifiedCount = \App\Models\Order::where('payment_status', 'waiting_verification')->count();
             @endphp
@@ -22,25 +18,22 @@
         </div>
     </div>
 
-    <!-- Filter Pills & Search Bar (Figma Screenshot 1 Fix) -->
+    <!-- Filter Pills & Search Bar -->
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
         <!-- Filter Tabs -->
         <div class="d-flex align-items-center gap-2 overflow-x-auto pb-2 pb-md-0" style="white-space: nowrap;">
             @php $currentStatus = request('status'); @endphp
             
-            <a href="{{ route('admin.orders.index') }}" class="btn btn-sm rounded-pill px-3.5 py-1.5 fw-bold" style="{{ !$currentStatus ? 'background-color: #4A3319; color: #FFFFFF !important;' : 'background-color: #FAF6ED; color: #8C735C; border: 1px solid #EADBCE;' }}">
+            <a href="{{ route('admin.orders.index') }}" class="btn btn-sm rounded-pill px-3.5 py-1.5 fw-bold" style="{{ !$currentStatus ? 'background-color: #4A3319; color: #FFFFFF !important;' : 'background-color: var(--tk-input); color: var(--tk-muted); border: 1px solid var(--tk-line);' }}">
                 Semua Pesanan
             </a>
-            <a href="{{ route('admin.orders.index', ['status' => 'unpaid']) }}" class="btn btn-sm rounded-pill px-3.5 py-1.5 fw-bold" style="{{ $currentStatus === 'unpaid' ? 'background-color: #4A3319; color: #FFFFFF !important;' : 'background-color: #FAF6ED; color: #8C735C; border: 1px solid #EADBCE;' }}">
+            <a href="{{ route('admin.orders.index', ['status' => 'unpaid']) }}" class="btn btn-sm rounded-pill px-3.5 py-1.5 fw-bold" style="{{ $currentStatus === 'unpaid' ? 'background-color: #4A3319; color: #FFFFFF !important;' : 'background-color: var(--tk-input); color: var(--tk-muted); border: 1px solid var(--tk-line);' }}">
                 Menunggu Pembayaran
             </a>
-            <a href="{{ route('admin.orders.index', ['status' => 'processing']) }}" class="btn btn-sm rounded-pill px-3.5 py-1.5 fw-bold" style="{{ $currentStatus === 'processing' ? 'background-color: #4A3319; color: #FFFFFF !important;' : 'background-color: #FAF6ED; color: #8C735C; border: 1px solid #EADBCE;' }}">
+            <a href="{{ route('admin.orders.index', ['status' => 'processing']) }}" class="btn btn-sm rounded-pill px-3.5 py-1.5 fw-bold" style="{{ $currentStatus === 'processing' ? 'background-color: #4A3319; color: #FFFFFF !important;' : 'background-color: var(--tk-input); color: var(--tk-muted); border: 1px solid var(--tk-line);' }}">
                 Diproses
             </a>
-            <a href="{{ route('admin.orders.index', ['status' => 'shipped']) }}" class="btn btn-sm rounded-pill px-3.5 py-1.5 fw-bold" style="{{ $currentStatus === 'shipped' ? 'background-color: #4A3319; color: #FFFFFF !important;' : 'background-color: #FAF6ED; color: #8C735C; border: 1px solid #EADBCE;' }}">
-                Dikirim
-            </a>
-            <a href="{{ route('admin.orders.index', ['status' => 'completed']) }}" class="btn btn-sm rounded-pill px-3.5 py-1.5 fw-bold" style="{{ $currentStatus === 'completed' ? 'background-color: #4A3319; color: #FFFFFF !important;' : 'background-color: #FAF6ED; color: #8C735C; border: 1px solid #EADBCE;' }}">
+            <a href="{{ route('admin.orders.index', ['status' => 'completed']) }}" class="btn btn-sm rounded-pill px-3.5 py-1.5 fw-bold" style="{{ $currentStatus === 'completed' ? 'background-color: #4A3319; color: #FFFFFF !important;' : 'background-color: var(--tk-input); color: var(--tk-muted); border: 1px solid var(--tk-line);' }}">
                 Selesai
             </a>
         </div>
@@ -66,7 +59,7 @@
         </div>
     </div>
 
-    <!-- Orders Table Card (Figma Screenshot 1) -->
+    <!-- Orders Table Card -->
     <div class="card card-figma border-0 shadow-sm p-0 overflow-hidden">
         <div class="table-responsive">
             <table class="table align-middle table-hover mb-0">
@@ -92,17 +85,17 @@
                                     <span class="fw-semibold text-primary small">{{ $order->user->name ?? 'Pelanggan' }}</span>
                                 </div>
                             </td>
-                            <td class="py-3 text-muted small">{{ $order->created_at->format('d M Y, H:i') }}</td>
+                            <td class="py-3 text-muted small">{{ $order->created_at->translatedFormat('d M Y, H:i') }}</td>
                             <td class="py-3 fw-bold text-primary">Rp {{ number_format($order->total_amount, 0, ',', '.') }}</td>
                             <td class="py-3">
-                                @if($order->payment_status === 'unpaid')
-                                    <span class="badge py-1.5 px-3 rounded-pill" style="background-color: #FAF3E8; color: #8C735C;">• Menunggu Pembayaran</span>
+                                @if($order->status === 'cancelled')
+                                    <span class="badge py-1.5 px-3 rounded-pill bg-secondary">• Dibatalkan</span>
+                                @elseif($order->payment_status === 'unpaid')
+                                    <span class="badge py-1.5 px-3 rounded-pill" style="background-color: var(--tk-input); color: var(--tk-muted);">• Menunggu Pembayaran</span>
                                 @elseif($order->payment_status === 'waiting_verification')
                                     <span class="badge py-1.5 px-3 rounded-pill" style="background-color: #FFF2CC; color: #7F6000;">• Verifikasi Pembayaran</span>
                                 @elseif($order->status === 'processing')
                                     <span class="badge py-1.5 px-3 rounded-pill" style="background-color: #FCE4D6; color: #C65911;">• Diproses</span>
-                                @elseif($order->status === 'shipped')
-                                    <span class="badge py-1.5 px-3 rounded-pill" style="background-color: #D9E1F2; color: #203764;">• Dikirim</span>
                                 @else
                                     <span class="badge py-1.5 px-3 rounded-pill" style="background-color: #E2F0D9; color: #385723;">• Selesai</span>
                                 @endif

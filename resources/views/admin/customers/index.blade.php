@@ -1,13 +1,12 @@
 @extends('layouts.admin')
 
-@section('title', 'Daftar Pelanggan')
+@section('title', 'Pelanggan')
 
 @section('content')
 <div class="container-fluid p-0">
-    <!-- Header Row (Figma Screenshot 3) -->
+    <!-- Header Row -->
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
         <div>
-            <h3 class="font-serif fw-bold text-primary mb-1">Daftar Pelanggan</h3>
             <p class="text-muted small mb-0">Kelola data pelanggan dan status akun mereka.</p>
         </div>
 
@@ -38,7 +37,7 @@
         </div>
     @endif
 
-    <!-- Filter & Export Buttons Row (Figma Screenshot 3) -->
+    <!-- Filter & Export Buttons Row -->
     <div class="d-flex justify-content-between align-items-center mb-3">
         <div class="d-flex gap-2 align-items-center">
             <!-- Filter Dropdown -->
@@ -106,7 +105,7 @@
         </span>
     </div>
 
-    <!-- Customers Table Card (Clean HTML Table) -->
+    <!-- Customers Table Card -->
     <div class="card card-figma border-0 shadow-sm p-0 overflow-hidden">
         <div class="table-responsive">
             <table class="table align-middle table-hover mb-0">
@@ -125,10 +124,7 @@
                         <tr>
                             <td class="ps-4 py-3">
                                 <div class="d-flex align-items-center gap-3">
-                                    @php
-                                        $avatar = $customer->profile_photo ? asset('storage/' . $customer->profile_photo) : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=150';
-                                    @endphp
-                                    <img src="{{ $avatar }}" class="rounded-circle border" style="width: 42px; height: 42px; object-fit: cover;">
+                                    <x-avatar :user="$customer" :size="42" />
                                     <div>
                                         <span class="fw-bold text-primary d-block mb-0">{{ $customer->name }}</span>
                                         <span class="text-muted" style="font-size: 0.7rem;">ID: #CUST-00{{ $customer->id }}</span>
@@ -141,10 +137,10 @@
                             </td>
                             <td class="py-3">
                                 <span class="fw-bold text-primary small d-block mb-0">{{ $customer->orders->count() }} Pesanan</span>
-                                <span class="text-muted" style="font-size: 0.7rem;">Rp {{ number_format($customer->orders->sum('total_amount'), 0, ',', '.') }}</span>
+                                <span class="text-muted" style="font-size: 0.7rem;">Rp {{ number_format($customer->total_spent ?? 0, 0, ',', '.') }}</span>
                             </td>
                             <td class="py-3">
-                                <span class="d-block text-primary small mb-0">{{ $customer->created_at->format('d M Y') }}</span>
+                                <span class="d-block text-primary small mb-0">{{ $customer->created_at->translatedFormat('d M Y') }}</span>
                                 <span class="text-muted" style="font-size: 0.7rem;">{{ $customer->created_at->diffForHumans() }}</span>
                             </td>
                             <td class="py-3">
@@ -179,30 +175,29 @@
         </div>
 
         <!-- Pagination -->
-        <div class="p-3 bg-white d-flex justify-content-center border-top border-light">
-            {{ $customers->links('pagination::bootstrap-5') }}
-        </div>
+        @if($customers->hasPages())
+            <div class="p-3 bg-white d-flex justify-content-center border-top border-light">
+                {{ $customers->links('pagination::bootstrap-5') }}
+            </div>
+        @endif
     </div>
 </div>
 
 <!-- Modals Container (Placed Outside Table to Prevent HTML Layout Break) -->
 @foreach($customers as $customer)
-    @php
-        $avatar = $customer->profile_photo ? asset('storage/' . $customer->profile_photo) : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=150';
-    @endphp
     <div class="modal fade" id="customerModal_{{ $customer->id }}" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
                 <!-- Modal Header -->
                 <div class="modal-header bg-bakery-cream border-bottom p-4">
                     <div class="d-flex align-items-center gap-3">
-                        <img src="{{ $avatar }}" class="rounded-circle border" style="width: 54px; height: 54px; object-fit: cover;">
+                        <x-avatar :user="$customer" :size="54" />
                         <div>
                             <h5 class="modal-title font-serif fw-bold text-primary mb-0">{{ $customer->name }}</h5>
-                            <span class="text-muted small">ID: #CUST-00{{ $customer->id }} &bull; Bergabung {{ $customer->created_at->format('d M Y') }}</span>
+                            <span class="text-muted small">ID: #CUST-00{{ $customer->id }} &bull; Bergabung {{ $customer->created_at->translatedFormat('d M Y') }}</span>
                         </div>
                     </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
 
                 <!-- Modal Body -->
@@ -217,7 +212,7 @@
                         <div class="col-md-4">
                             <div class="p-3 rounded-3 bg-light border text-center">
                                 <span class="text-muted d-block small mb-1">TOTAL PENGELUARAN</span>
-                                <h5 class="fw-bold text-caramel mb-0">Rp {{ number_format($customer->orders->sum('total_amount'), 0, ',', '.') }}</h5>
+                                <h5 class="fw-bold text-caramel mb-0">Rp {{ number_format($customer->total_spent ?? 0, 0, ',', '.') }}</h5>
                             </div>
                         </div>
                         <div class="col-md-4">
@@ -258,10 +253,10 @@
                                 @forelse($customer->orders->take(5) as $ord)
                                     <tr>
                                         <td class="fw-bold text-primary">#{{ $ord->order_code }}</td>
-                                        <td>{{ $ord->created_at->format('d M Y H:i') }}</td>
+                                        <td>{{ $ord->created_at->translatedFormat('d M Y H:i') }}</td>
                                         <td class="fw-bold text-caramel">Rp {{ number_format($ord->total_amount, 0, ',', '.') }}</td>
                                         <td>
-                                            <span class="badge bg-secondary">{{ strtoupper($ord->status) }}</span>
+                                            <span class="badge bg-secondary">{{ $ord->status_label }}</span>
                                         </td>
                                     </tr>
                                 @empty

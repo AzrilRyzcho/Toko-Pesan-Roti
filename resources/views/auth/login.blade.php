@@ -1,16 +1,11 @@
 <x-guest-layout>
 <div class="auth-split-wrapper">
-    <!-- Left Hero Image Column (Matching User Reference Image) -->
-    <div class="auth-left-image d-none d-lg-flex">
-        <h1 class="auth-brand-title">Toko Pesan Roti</h1>
-        <p class="auth-brand-desc">
-            Kehangatan di setiap gigitan. Bergabunglah dengan kami untuk menikmati roti artisan segar setiap hari, dibuat dengan cinta dan bahan alami.
-        </p>
-    </div>
+    <x-auth-side />
 
     <!-- Right Form Column -->
     <div class="auth-right-form">
         <div class="auth-form-inner">
+            <a href="{{ route('home') }}" class="d-inline-block text-muted small mb-4"><i class="fa-solid fa-arrow-left me-1"></i> Kembali ke Beranda</a>
             <div class="mb-4">
                 <h2 class="font-serif fw-bold text-primary mb-1" style="font-size: 1.85rem;">Selamat Datang Kembali</h2>
                 <p class="text-muted small" style="font-size: 0.85rem;">Masuk ke akun Anda untuk mulai memesan roti favorit.</p>
@@ -56,7 +51,7 @@
                 </div>
 
                 <!-- Submit Button -->
-                <button type="submit" class="btn btn-caramel w-100 py-3 mt-2 mb-3">
+                <button type="submit" class="btn btn-caramel rounded-pill w-100 py-3 mt-2 mb-3">
                     Masuk <i class="fa-solid fa-arrow-right ms-2 fs-6"></i>
                 </button>
 

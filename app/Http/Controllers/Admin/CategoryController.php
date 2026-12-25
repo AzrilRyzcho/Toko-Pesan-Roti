@@ -32,8 +32,6 @@ class CategoryController extends Controller
 
         if ($request->hasFile('image')) {
             $data['image'] = $request->file('image')->store('categories', 'public');
-        } elseif (empty($data['image'])) {
-            $data['image'] = 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&q=80&w=800';
         }
 
         Category::create($data);
@@ -65,6 +63,12 @@ class CategoryController extends Controller
 
     public function destroy(Category $category)
     {
+        // Tabel produk memakai cascade: tanpa cek ini semua produknya ikut terhapus
+        if ($count = $category->products()->count()) {
+            return redirect()->route('admin.categories.index')
+                ->with('error', "Kategori {$category->name} masih berisi {$count} produk. Pindahkan atau hapus produknya dulu.");
+        }
+
         if ($category->image) {
             Storage::disk('public')->delete($category->image);
         }

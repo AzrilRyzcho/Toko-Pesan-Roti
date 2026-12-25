@@ -1,8 +1,9 @@
 @extends('layouts.app')
+@section('title', $product->name)
 
 @section('content')
 <div class="container py-4">
-    <!-- Breadcrumb (Figma Image 1) -->
+    <!-- Breadcrumb -->
     <nav aria-label="breadcrumb" class="mb-4">
         <ol class="breadcrumb small">
             <li class="breadcrumb-item"><a href="{{ route('home') }}" class="text-muted text-decoration-none">Beranda</a></li>
@@ -12,69 +13,29 @@
     </nav>
 
     <!-- Main Product Row -->
-    <div class="row g-5">
-        <!-- Left: Product Main Image & Thumbnails -->
+    <div class="row gy-4 gx-lg-5">
+        <!-- Left: Product Main Image -->
         <div class="col-lg-6">
             <div class="card card-figma border-0 overflow-hidden mb-3">
-                @php
-                    if (str_starts_with($product->image ?? '', 'http')) {
-                        $mainImg = $product->image;
-                    } elseif ($product->image) {
-                        $mainImg = str_starts_with($product->image, 'images/') ? asset($product->image) : asset('storage/' . $product->image);
-                    } else {
-                        $mainImg = 'https://images.unsplash.com/photo-1549931319-a545dcf3bc73?auto=format&fit=crop&q=80&w=800';
-                    }
-                @endphp
-                <img id="main-product-img" src="{{ $mainImg }}" class="w-100" alt="{{ $product->name }}" style="height: 440px; object-fit: cover;" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&q=80&w=800';">
-            </div>
-
-            <!-- Thumbnails selector -->
-            <div class="d-flex gap-3">
-                <div class="card card-figma p-1 cursor-pointer border-caramel" style="width: 80px; height: 80px;">
-                    <img src="{{ $mainImg }}" class="w-100 h-100 rounded" style="object-fit: cover;" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&q=80&w=800';">
-                </div>
-                <div class="card card-figma p-1 cursor-pointer" style="width: 80px; height: 80px;">
-                    <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&q=80&w=300" class="w-100 h-100 rounded" style="object-fit: cover;">
-                </div>
-                <div class="card card-figma p-1 d-flex align-items-center justify-content-center bg-light text-muted" style="width: 80px; height: 80px;">
-                    <i class="fa-solid fa-ellipsis"></i>
-                </div>
+                <x-product-image :product="$product" class="w-100" style="height: clamp(300px, 40vw, 440px); object-fit: cover;" />
             </div>
         </div>
 
         <!-- Right: Badges, Title, Price, Description, Nutrition, Allergen, Add to Cart -->
         <div class="col-lg-6">
-            <!-- Badges -->
-            <div class="d-flex gap-2 mb-2">
-                <span class="badge text-white px-3 py-2 text-uppercase fw-semibold" style="background-color: #C89D7C; font-size: 0.7rem;">BEST SELLER</span>
-                <span class="badge text-dark px-3 py-2 text-uppercase fw-semibold" style="background-color: #F3EBDD; color: #593E22; font-size: 0.7rem;">VEGAN</span>
-            </div>
-
             <!-- Title & Price -->
             <h1 class="font-serif fw-bold text-primary display-6 mb-2">{{ $product->name }}</h1>
             <h3 class="font-serif fw-bold text-primary mb-4">Rp {{ number_format($product->price, 0, ',', '.') }}</h3>
 
             <!-- Description -->
             <p class="text-muted small mb-4" style="line-height: 1.8;">
-                {{ $product->description ?: 'Dipanggang dengan dedikasi menggunakan ragi alami yang telah kami rawat bertahun-tahun. Menghasilkan tekstur luar yang renyah dengan bagian dalam yang kenyal dan berongga. Rasa asam yang seimbang dan aroma khas fermentasi alami menjadikan roti ini teman sempurna untuk sarapan atau pendamping hidangan utama Anda.' }}
+                {{ $product->description }}
             </p>
-
-            <!-- Nutrition Info Box -->
-            <div class="card p-3 border-0 bg-bakery-cream mb-3 rounded-3">
-                <div class="fw-bold text-primary small mb-2 d-flex align-items-center gap-1">
-                    <i class="fa-solid fa-apple-whole text-caramel"></i> Informasi Nutrisi <span class="fw-normal text-muted">(per 100g)</span>
-                </div>
-                <div class="row text-center text-md-start g-2 small">
-                    <div class="col-6 col-md-3"><span class="text-muted d-block" style="font-size: 0.75rem;">Kalori</span><span class="fw-bold text-primary">240 kcal</span></div>
-                    <div class="col-6 col-md-3"><span class="text-muted d-block" style="font-size: 0.75rem;">Karbohidrat</span><span class="fw-bold text-primary">50g</span></div>
-                    <div class="col-6 col-md-3"><span class="text-muted d-block" style="font-size: 0.75rem;">Protein</span><span class="fw-bold text-primary">9g</span></div>
-                    <div class="col-6 col-md-3"><span class="text-muted d-block" style="font-size: 0.75rem;">Lemak</span><span class="fw-bold text-primary">1g</span></div>
-                </div>
-            </div>
 
             <!-- Allergen Notice -->
             <div class="small text-muted mb-4 p-2">
-                <i class="fa-solid fa-triangle-exclamation text-warning me-1"></i> <strong>Alergen:</strong> Mengandung <strong>Gluten (Gandum)</strong>. Diproduksi di fasilitas yang juga memproses kacang-kacangan dan susu.
+                <i class="fa-solid fa-triangle-exclamation text-warning me-1"></i> <strong>Alergen:</strong>
+                {{ $product->allergens ?: 'Belum ada informasi. Jika Anda memiliki alergi, tanyakan ke toko sebelum memesan.' }}
             </div>
 
             <!-- Form Add to Cart -->
@@ -103,7 +64,7 @@
                     </div>
 
                     <div class="text-muted small" style="font-size: 0.78rem;">
-                        <i class="fa-solid fa-circle-check text-success me-1"></i> Stok tersedia. Pengiriman mulai besok pagi.
+                        <i class="fa-solid fa-circle-check text-success me-1"></i> Stok tersedia.
                     </div>
                 </form>
             @else
@@ -114,26 +75,81 @@
         </div>
     </div>
 
-    <!-- Related Products "Mungkin Anda Juga Suka" (Figma Image 1) -->
+    <!-- Ulasan -->
+    @php
+        $reviews = $product->reviews;
+        $myReview = $reviews->firstWhere('user_id', auth()->id());
+    @endphp
+    <section id="ulasan" class="mt-5 pt-4 border-top border-light" style="scroll-margin-top: 100px;">
+        <h2 class="font-serif fw-bold text-primary fs-3 mb-1">Ulasan Produk</h2>
+        <p class="text-muted small mb-4">
+            @if($reviews->isEmpty())
+                Belum ada ulasan untuk produk ini.
+            @else
+                <i class="fa-solid fa-star text-warning" aria-hidden="true"></i>
+                {{ number_format($reviews->avg('rating'), 1, ',', '.') }} dari 5 ({{ $reviews->count() }} ulasan)
+            @endif
+        </p>
+
+        <div class="row gy-4 gx-lg-5">
+            <div class="col-lg-5 order-lg-2">
+                @if(auth()->guest())
+                    <p class="text-muted small mb-0"><a href="{{ route('login') }}" class="fw-semibold text-decoration-underline">Masuk</a> untuk menulis ulasan.</p>
+                @elseif($product->canBeReviewedBy(auth()->user()))
+                    <form action="{{ route('products.review', $product->id) }}" method="POST" class="card card-figma border-0 shadow-sm p-4">
+                        @csrf
+                        <h3 class="font-serif fw-bold text-primary fs-5 mb-3">{{ $myReview ? 'Ubah Ulasan Anda' : 'Tulis Ulasan' }}</h3>
+                        @if($errors->any())
+                            <div class="alert alert-danger small py-2 px-3" role="alert">{{ $errors->first() }}</div>
+                        @endif
+                        <label for="rating" class="form-label fw-semibold text-primary small">Nilai</label>
+                        <select id="rating" name="rating" class="form-select form-control-figma mb-3" required>
+                            <option value="">Pilih nilai</option>
+                            @foreach([5 => 'Sangat suka', 4 => 'Suka', 3 => 'Biasa saja', 2 => 'Kurang suka', 1 => 'Tidak suka'] as $value => $label)
+                                <option value="{{ $value }}" @selected(old('rating', $myReview?->rating) == $value)>{{ $value }} - {{ $label }}</option>
+                            @endforeach
+                        </select>
+                        <label for="comment" class="form-label fw-semibold text-primary small">Ulasan (Opsional)</label>
+                        <textarea id="comment" name="comment" class="form-control form-control-figma mb-3" rows="3" maxlength="1000">{{ old('comment', $myReview?->comment) }}</textarea>
+                        <button type="submit" class="btn btn-caramel">{{ $myReview ? 'Simpan Perubahan' : 'Kirim Ulasan' }}</button>
+                    </form>
+                @else
+                    <p class="text-muted small mb-0">Ulasan bisa ditulis setelah pesanan Anda untuk produk ini selesai.</p>
+                @endif
+            </div>
+            <div class="col-lg-7 order-lg-1">
+                @foreach($reviews as $review)
+                    <article class="pb-3 mb-3 border-bottom border-light">
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                            {{-- Hanya nama depan, halaman ini bisa dilihat siapa saja --}}
+                            <span class="fw-bold text-primary small">{{ Str::before($review->user->name, ' ') }}</span>
+                            <span role="img" aria-label="{{ $review->rating }} dari 5 bintang" style="font-size: 0.75rem;">
+                                @for($i = 1; $i <= 5; $i++)
+                                    <i class="{{ $i <= $review->rating ? 'fa-solid text-warning' : 'fa-regular text-muted' }} fa-star"></i>
+                                @endfor
+                            </span>
+                            <span class="text-muted small">{{ $review->updated_at->format('d/m/Y') }}</span>
+                        </div>
+                        @if($review->comment)
+                            <p class="text-muted small mb-0 text-break" style="line-height: 1.7; white-space: pre-line;">{{ $review->comment }}</p>
+                        @endif
+                    </article>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    <!-- Related Products "Mungkin Anda Juga Suka" -->
     <div class="mt-5 pt-4 border-top border-light">
         <h3 class="font-serif fw-bold text-primary text-center mb-4">Mungkin Anda Juga Suka</h3>
 
-        <div class="row g-4">
+        <div class="row g-3 g-lg-4">
             @forelse($relatedProducts as $rel)
-                <div class="col-md-3 col-sm-6">
+                <div class="col-6 col-md-3">
                     <a href="{{ route('shop.show', $rel->slug) }}" class="text-decoration-none">
                         <div class="product-card-figma h-100 p-2 position-relative">
                             <div class="rounded overflow-hidden mb-2" style="height: 180px;">
-                                @php
-                                    if (str_starts_with($rel->image ?? '', 'http')) {
-                                        $relImg = $rel->image;
-                                    } elseif ($rel->image) {
-                                        $relImg = str_starts_with($rel->image, 'images/') ? asset($rel->image) : asset('storage/' . $rel->image);
-                                    } else {
-                                        $relImg = 'https://images.unsplash.com/photo-1549931319-a545dcf3bc73?auto=format&fit=crop&q=80&w=400';
-                                    }
-                                @endphp
-                                <img src="{{ $relImg }}" class="w-100 h-100" style="object-fit: cover;" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&q=80&w=800';">
+                                <x-product-image :product="$rel" class="w-100 h-100" style="object-fit: cover;" />
                             </div>
                             <div class="p-2">
                                 <h6 class="font-serif fw-bold text-primary mb-1 small">{{ $rel->name }}</h6>

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\PaymentProofRequest;
 use App\Models\Order;
 use App\Services\OrderService;
+use App\Services\SettingService;
 
 class OrderController extends Controller
 {
@@ -31,12 +32,24 @@ class OrderController extends Controller
         }
 
         // If unpaid, show payment upload card (Konfirmasi Pembayaran)
-        if ($order->payment_status === 'unpaid') {
-            return view('customer.order-detail', compact('order'));
+        if ($order->payment_status === 'unpaid' && $order->status !== 'cancelled') {
+            return view('customer.order-detail', ['order' => $order, 'settings' => SettingService::all()]);
         }
 
         // If paid or waiting verification, show Status Pesanan Anda (horizontal stepper page)
         return view('customer.order-status', compact('order'));
+    }
+
+    public function cancel($id)
+    {
+        $order = auth()->user()->orders()->findOrFail($id);
+
+        try {
+            $this->orderService->cancelByCustomer($order->id);
+            return redirect()->route('orders.show', $order->id)->with('success', 'Pesanan berhasil dibatalkan.');
+        } catch (\Exception $e) {
+            return redirect()->route('orders.show', $order->id)->with('error', $e->getMessage());
+        }
     }
 
     public function uploadProof(PaymentProofRequest $request, $id)

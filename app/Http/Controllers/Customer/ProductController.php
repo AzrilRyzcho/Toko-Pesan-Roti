@@ -25,8 +25,10 @@ class ProductController extends Controller
 
         // Search
         if ($request->has('search') && $request->search != '') {
-            $query->where('name', 'like', '%' . $request->search . '%')
+            $query->where(function ($q) use ($request) {
+                $q->where('name', 'like', '%' . $request->search . '%')
                   ->orWhere('description', 'like', '%' . $request->search . '%');
+            });
         }
 
         // Sort
@@ -51,7 +53,7 @@ class ProductController extends Controller
     {
         $product = Product::where('slug', $slug)
             ->where('is_available', true)
-            ->with(['category', 'reviews.user'])
+            ->with(['category', 'reviews' => fn ($q) => $q->latest('updated_at'), 'reviews.user'])
             ->firstOrFail();
 
         $relatedProducts = Product::where('category_id', $product->category_id)
@@ -68,9 +70,16 @@ class ProductController extends Controller
         $request->validate([
             'rating' => 'required|integer|min:1|max:5',
             'comment' => 'nullable|string|max:1000'
+        ], [
+            'rating.*' => 'Pilih nilai dari 1 sampai 5.',
+            'comment.max' => 'Ulasan maksimal 1000 karakter.'
         ]);
 
         $product = Product::findOrFail($id);
+
+        if (!$product->canBeReviewedBy(auth()->user())) {
+            return back()->withFragment('ulasan')->with('error', 'Ulasan hanya bisa ditulis setelah pesanan Anda untuk produk ini selesai.');
+        }
 
         // Check if user has already reviewed
         $existingReview = Review::where('user_id', auth()->id())
@@ -93,6 +102,6 @@ class ProductController extends Controller
             $msg = 'Terima kasih atas ulasan Anda!';
         }
 
-        return back()->with('success', $msg);
+        return back()->withFragment('ulasan')->with('success', $msg);
     }
 }

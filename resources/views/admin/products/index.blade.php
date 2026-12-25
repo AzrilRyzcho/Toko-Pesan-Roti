@@ -1,13 +1,12 @@
 @extends('layouts.admin')
 
-@section('title', '')
+@section('title', 'Katalog Produk')
 
 @section('content')
 <div class="container-fluid p-0">
-    <!-- Top Header Row (Figma Screenshot 4) -->
+    <!-- Top Header Row -->
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
         <div>
-            <h3 class="font-serif fw-bold text-primary mb-1">Kelola Produk</h3>
             <p class="text-muted small mb-0">Atur katalog produk, stok, dan harga toko roti Anda.</p>
         </div>
 
@@ -29,7 +28,7 @@
         </div>
     </div>
 
-    <!-- Filter Pills Row (Figma Screenshot 4) -->
+    <!-- Filter Pills Row -->
     <div class="d-flex align-items-center gap-2 mb-3">
         <!-- Category Filter Dropdown -->
         @php
@@ -60,7 +59,7 @@
         @php
             $stockStatusMap = [
                 'available' => 'Tersedia',
-                'low' => 'Menipis (< 5)',
+                'low' => 'Menipis (≤ ' . \App\Models\Product::LOW_STOCK . ')',
                 'out_of_stock' => 'Habis (0)',
             ];
             $stockLabel = isset($stockStatusMap[request('stock_status')]) ? $stockStatusMap[request('stock_status')] : 'Status Stok';
@@ -82,7 +81,7 @@
                 </li>
                 <li>
                     <a class="dropdown-item small text-warning {{ request('stock_status') === 'low' ? 'fw-bold active' : '' }}" href="{{ route('admin.products.index', array_merge(request()->except(['stock_status', 'page']), ['stock_status' => 'low'])) }}">
-                        <i class="fa-solid fa-triangle-exclamation me-1"></i> Menipis (&lt; 5)
+                        <i class="fa-solid fa-triangle-exclamation me-1"></i> {{ $stockStatusMap['low'] }}
                     </a>
                 </li>
                 <li>
@@ -104,7 +103,7 @@
         </span>
     </div>
 
-    <!-- Product Table Card (Figma Screenshot 4) -->
+    <!-- Product Table Card -->
     <div class="card card-figma border-0 shadow-sm p-0 overflow-hidden">
         <div class="table-responsive">
             <table class="table align-middle table-hover mb-0">
@@ -123,16 +122,7 @@
                         <tr>
                             <td class="ps-4 py-2">
                                 <div class="rounded overflow-hidden" style="width: 50px; height: 50px;">
-                                    @php
-                                        if (str_starts_with($product->image ?? '', 'http')) {
-                                            $pImg = $product->image;
-                                        } elseif ($product->image) {
-                                            $pImg = str_starts_with($product->image, 'images/') ? asset($product->image) : asset('storage/' . $product->image);
-                                        } else {
-                                            $pImg = 'https://images.unsplash.com/photo-1549931319-a545dcf3bc73?auto=format&fit=crop&q=80&w=200';
-                                        }
-                                    @endphp
-                                    <img src="{{ $pImg }}" class="w-100 h-100" style="object-fit: cover;" alt="{{ $product->name }}" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&q=80&w=800';">
+                                    <x-product-image :product="$product" class="w-100 h-100" style="object-fit: cover;" />
                                 </div>
                             </td>
                             <td class="py-2">
@@ -148,7 +138,7 @@
                             <td class="py-2">
                                 @if($product->stock <= 0)
                                     <span class="badge py-1.5 px-3 rounded-pill" style="background-color: #FCE4D6; color: #C65911;">Habis (0)</span>
-                                @elseif($product->stock <= 5)
+                                @elseif($product->stock <= $product::LOW_STOCK)
                                     <span class="badge py-1.5 px-3 rounded-pill" style="background-color: #FFF2CC; color: #7F6000;">Menipis ({{ $product->stock }})</span>
                                 @else
                                     <span class="badge py-1.5 px-3 rounded-pill" style="background-color: #E2F0D9; color: #385723;">Tersedia ({{ $product->stock }})</span>
@@ -176,10 +166,12 @@
             </table>
         </div>
 
-        <!-- Custom Bakery Pagination (Figma Screenshot 4) -->
-        <div class="p-3 bg-white d-flex justify-content-center border-top border-light">
-            {{ $products->links('pagination::bootstrap-5') }}
-        </div>
+        <!-- Pagination -->
+        @if($products->hasPages())
+            <div class="p-3 bg-white d-flex justify-content-center border-top border-light">
+                {{ $products->links('pagination::bootstrap-5') }}
+            </div>
+        @endif
     </div>
 </div>
 @endsection

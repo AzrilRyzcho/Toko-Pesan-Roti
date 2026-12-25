@@ -60,7 +60,7 @@ class CartService
             throw new \Exception("Jumlah item harus lebih dari 0.");
         }
 
-        $cartItem = CartItem::findOrFail($cartItemId);
+        $cartItem = $this->getOrCreateCart()->items()->findOrFail($cartItemId);
         $product = $cartItem->product;
 
         if ($product->stock < $quantity) {
@@ -75,7 +75,7 @@ class CartService
 
     public function removeItem(int $cartItemId): bool
     {
-        $cartItem = CartItem::findOrFail($cartItemId);
+        $cartItem = $this->getOrCreateCart()->items()->findOrFail($cartItemId);
         return $cartItem->delete();
     }
 

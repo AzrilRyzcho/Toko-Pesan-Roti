@@ -2,7 +2,7 @@
 <div class="container d-flex flex-column align-items-center justify-content-center min-vh-100 py-5">
     <div class="card card-figma border-0 shadow-lg p-4 p-md-5 w-100" style="max-width: 460px;">
         @if (session('status'))
-            <!-- Success Sent State (Figma Image 3 Bottom Card) -->
+            <!-- Success Sent State -->
             <div class="text-center py-2">
                 <div class="rounded-circle bg-bakery-cream d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 70px; height: 70px;">
                     <i class="fa-solid fa-paper-plane text-caramel fs-3"></i>
@@ -16,10 +16,10 @@
                     KEMBALI KE LOGIN
                 </a>
 
-                <div class="text-muted small font-serif mt-2 opacity-75">Toko Pesan Roti</div>
+                <div class="text-muted small font-serif mt-2 opacity-75">{{ \App\Services\SettingService::get('store_name') }}</div>
             </div>
         @else
-            <!-- Form State (Figma Image 3 Top Card) -->
+            <!-- Form State -->
             <div class="text-center mb-4">
                 <h3 class="font-serif fw-bold text-primary mb-2">Lupa Password</h3>
                 <p class="text-muted small" style="font-size: 0.82rem; line-height: 1.6;">

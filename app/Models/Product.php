@@ -6,10 +6,13 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 
-#[Fillable(['category_id', 'name', 'slug', 'description', 'price', 'stock', 'image', 'is_available'])]
+#[Fillable(['category_id', 'name', 'slug', 'description', 'allergens', 'price', 'stock', 'image', 'is_available'])]
 class Product extends Model
 {
     use HasFactory;
+
+    // Stok sampai angka ini dianggap menipis, di semua halaman admin
+    public const LOW_STOCK = 10;
 
     protected $casts = [
         'price' => 'decimal:2',
@@ -32,8 +35,10 @@ class Product extends Model
         return $this->hasMany(OrderItem::class);
     }
 
-    public function getAverageRatingAttribute()
+    public function canBeReviewedBy(User $user): bool
     {
-        return $this->reviews()->avg('rating') ?: 0;
+        return $this->orderItems()
+            ->whereHas('order', fn ($q) => $q->where('user_id', $user->id)->where('status', 'completed'))
+            ->exists();
     }
 }

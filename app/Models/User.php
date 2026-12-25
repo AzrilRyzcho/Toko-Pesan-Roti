@@ -17,6 +17,9 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    // Sama dengan default di tabel, supaya model yang baru dibuat tidak dianggap diblokir
+    protected $attributes = ['is_active' => true];
+
     /**
      * Get the attributes that should be cast.
      *
@@ -27,17 +30,13 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_active' => 'boolean',
         ];
     }
 
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
-    }
-
-    public function isCustomer(): bool
-    {
-        return $this->role === 'customer';
     }
 
     public function cart()

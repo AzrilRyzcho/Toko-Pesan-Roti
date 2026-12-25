@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Services\CartService;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -19,7 +20,8 @@ class OrderService
         $this->cartService = $cartService;
     }
 
-    public function createOrder(string $shippingAddress, ?string $notes = null): Order
+    // $shippingAddress null = ambil di toko, tanpa ongkir
+    public function createOrder(?string $shippingAddress, ?string $notes = null): Order
     {
         $cartData = $this->cartService->getCartData();
         $cartItems = $cartData['items'];
@@ -47,11 +49,13 @@ class OrderService
             $orderCode = 'TR-' . date('Ymd') . '-' . strtoupper(Str::random(5));
 
             // 4. Create Order
+            $shippingFee = $shippingAddress === null ? 0 : (float) SettingService::get('shipping_fee');
             $order = Order::create([
                 'user_id' => auth()->id(),
                 'order_code' => $orderCode,
-                'total_amount' => $cartData['totalAmount'],
-                'shipping_address' => $shippingAddress,
+                'total_amount' => $cartData['totalAmount'] + $shippingFee,
+                'shipping_fee' => $shippingFee,
+                'shipping_address' => $shippingAddress ?? 'Ambil di toko: ' . SettingService::get('store_address'),
                 'status' => 'pending',
                 'payment_status' => 'unpaid',
                 'payment_method' => 'bank_transfer',
@@ -63,6 +67,7 @@ class OrderService
                 OrderItem::create([
                     'order_id' => $order->id,
                     'product_id' => $item->product_id,
+                    'product_name' => $item->product->name,
                     'quantity' => $item->quantity,
                     'price' => $item->product->price,
                     'notes' => $item->notes
@@ -76,67 +81,82 @@ class OrderService
         });
     }
 
-    public function uploadPaymentProof(int $orderId, $file = null): Order
+    public function uploadPaymentProof(int $orderId, UploadedFile $file): Order
     {
-        $order = Order::findOrFail($orderId);
+        return DB::transaction(function () use ($orderId, $file) {
+            $order = Order::lockForUpdate()->findOrFail($orderId);
 
-        if ($order->user_id !== auth()->id() && !auth()->user()->isAdmin()) {
-            throw new \Exception("Anda tidak memiliki akses ke pesanan ini.");
-        }
-
-        $path = $order->payment_proof;
-        if ($file) {
-            $path = $file->store('payment_proofs', 'public');
-            if ($order->payment_proof && Storage::disk('public')->exists($order->payment_proof)) {
-                Storage::disk('public')->delete($order->payment_proof);
+            if ($order->user_id !== auth()->id() && !auth()->user()->isAdmin()) {
+                throw new \Exception("Anda tidak memiliki akses ke pesanan ini.");
             }
-        } elseif (!$path) {
-            $path = 'payment_proofs/default.jpg';
-        }
+            if ($order->status === 'cancelled' || $order->payment_status === 'paid') {
+                throw new \Exception("Pesanan ini sudah lunas atau dibatalkan, bukti pembayaran tidak bisa diunggah lagi.");
+            }
 
-        $order->update([
-            'payment_proof' => $path,
-            'payment_status' => 'waiting_verification'
-        ]);
+            $oldProof = $order->payment_proof;
+            $order->update([
+                'payment_proof' => $file->store('payment_proofs', 'public'),
+                'payment_status' => 'waiting_verification'
+            ]);
+            if ($oldProof) {
+                Storage::disk('public')->delete($oldProof);
+            }
 
-        return $order;
+            return $order;
+        });
     }
 
     public function verifyPayment(int $orderId, string $action, ?string $rejectReason = null): Order
     {
-        $order = Order::findOrFail($orderId);
+        return DB::transaction(function () use ($orderId, $action, $rejectReason) {
+            $order = Order::lockForUpdate()->findOrFail($orderId);
 
-        if ($order->payment_status !== 'waiting_verification') {
-            throw new \Exception("Pembayaran pesanan ini tidak sedang menunggu verifikasi.");
-        }
+            if ($order->payment_status !== 'waiting_verification') {
+                throw new \Exception("Pembayaran pesanan ini tidak sedang menunggu verifikasi.");
+            }
 
-        if ($action === 'approve') {
-            $order->update([
-                'payment_status' => 'paid',
-                'status' => 'processing'
-            ]);
-        } elseif ($action === 'reject') {
-            $order->update([
-                'payment_status' => 'unpaid',
-                'notes' => $order->notes . "\n[System: Pembayaran ditolak karena " . ($rejectReason ?: 'bukti tidak valid') . "]"
-            ]);
-        } else {
-            throw new \Exception("Aksi tidak dikenal.");
-        }
+            if ($action === 'approve') {
+                if ($order->status === 'cancelled') {
+                    throw new \Exception("Pesanan ini sudah dibatalkan dan stoknya dikembalikan. Aktifkan lagi pesanannya sebelum menyetujui pembayaran.");
+                }
+                $order->update([
+                    'payment_status' => 'paid',
+                    'status' => 'processing'
+                ]);
+            } elseif ($action === 'reject') {
+                $order->update([
+                    'payment_status' => 'unpaid',
+                    'notes' => $order->notes . "\n[System: Pembayaran ditolak karena " . ($rejectReason ?: 'bukti tidak valid') . "]"
+                ]);
+            } else {
+                throw new \Exception("Aksi tidak dikenal.");
+            }
 
-        return $order;
+            return $order;
+        });
+    }
+
+    public function cancelByCustomer(int $orderId): Order
+    {
+        return DB::transaction(function () use ($orderId) {
+            if (!Order::lockForUpdate()->findOrFail($orderId)->is_cancellable) {
+                throw new \Exception("Pesanan ini tidak bisa dibatalkan sendiri. Hubungi toko untuk bantuan.");
+            }
+
+            return $this->updateOrderStatus($orderId, 'cancelled');
+        });
     }
 
     public function updateOrderStatus(int $orderId, string $status): Order
     {
-        $order = Order::findOrFail($orderId);
-        $oldStatus = $order->status;
+        return DB::transaction(function () use ($orderId, $status) {
+            $order = Order::lockForUpdate()->findOrFail($orderId);
+            $oldStatus = $order->status;
 
-        if ($oldStatus === $status) {
-            return $order;
-        }
+            if ($oldStatus === $status) {
+                return $order;
+            }
 
-        return DB::transaction(function () use ($order, $status, $oldStatus) {
             // If transition is to cancelled, return stock to products
             if ($status === 'cancelled' && $oldStatus !== 'cancelled') {
                 foreach ($order->items as $item) {

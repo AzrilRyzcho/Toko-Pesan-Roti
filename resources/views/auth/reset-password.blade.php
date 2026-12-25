@@ -1,39 +1,37 @@
 <x-guest-layout>
-    <form method="POST" action="{{ route('password.store') }}">
-        @csrf
+<div class="auth-split-wrapper">
+    <x-auth-side />
 
-        <!-- Password Reset Token -->
-        <input type="hidden" name="token" value="{{ $request->route('token') }}">
+    <div class="auth-right-form">
+        <div class="auth-form-inner">
+            <a href="{{ route('login') }}" class="d-inline-block text-muted small mb-4"><i class="fa-solid fa-arrow-left me-1"></i> Kembali ke Login</a>
+            <h2 class="font-serif fw-bold text-primary mb-1" style="font-size: 1.85rem;">Buat Password Baru</h2>
+            <p class="text-muted small mb-4">Pakai minimal 8 karakter, lalu masuk dengan password baru ini.</p>
 
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email', $request->email)" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+            <form method="POST" action="{{ route('password.store') }}">
+                @csrf
+                <input type="hidden" name="token" value="{{ $request->route('token') }}">
+
+                @foreach([
+                    ['email', 'Email', 'email', 'fa-regular fa-envelope', 'username'],
+                    ['password', 'Password Baru', 'password', 'fa-solid fa-lock', 'new-password'],
+                    ['password_confirmation', 'Ulangi Password Baru', 'password', 'fa-solid fa-shield-halved', 'new-password'],
+                ] as [$field, $label, $type, $icon, $autocomplete])
+                    <div class="mb-3">
+                        <label for="{{ $field }}" class="form-label fw-semibold text-primary small">{{ $label }}</label>
+                        <div class="input-icon-group">
+                            <i class="{{ $icon }} input-icon-start"></i>
+                            <input id="{{ $field }}" name="{{ $field }}" type="{{ $type }}" class="form-control form-control-figma @error($field) is-invalid @enderror" @if($field === 'email') value="{{ old('email', $request->email) }}" @endif required autocomplete="{{ $autocomplete }}">
+                        </div>
+                        @error($field)
+                            <div class="text-danger small mt-1">{{ $message }}</div>
+                        @enderror
+                    </div>
+                @endforeach
+
+                <button type="submit" class="btn btn-caramel rounded-pill w-100 py-3 mt-2">Simpan Password Baru</button>
+            </form>
         </div>
-
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-            <x-text-input id="password" class="block mt-1 w-full" type="password" name="password" required autocomplete="new-password" />
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
-
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
-
-            <x-text-input id="password_confirmation" class="block mt-1 w-full"
-                                type="password"
-                                name="password_confirmation" required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Reset Password') }}
-            </x-primary-button>
-        </div>
-    </form>
+    </div>
+</div>
 </x-guest-layout>

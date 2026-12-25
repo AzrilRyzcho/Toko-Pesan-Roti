@@ -1,16 +1,15 @@
 @extends('layouts.admin')
 
-@section('title', 'Pengaturan Website')
+@section('title', 'Pengaturan')
 
 @section('content')
 <div class="container-fluid p-0">
-    <form action="{{ route('admin.settings.update') }}" method="POST">
+    <form action="{{ route('admin.settings.update') }}" method="POST" enctype="multipart/form-data">
         @csrf
 
-        <!-- Top Header & Save Button (Figma Screenshot 4) -->
+        <!-- Top Header & Save Button -->
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
             <div>
-                <h3 class="font-serif fw-bold text-primary mb-1">Pengaturan Website</h3>
                 <p class="text-muted small mb-0">Kelola informasi umum dan preferensi operasional toko Anda.</p>
             </div>
 
@@ -27,8 +26,8 @@
             </div>
         @endif
 
-        <!-- Mode Maintenance Card (Figma Screenshot 4) -->
-        <div class="card card-figma border-0 p-4 mb-4 shadow-sm" style="background-color: {{ !empty($settings['maintenance_mode']) ? '#FCE4D6' : '#FAF3E8' }}; transition: all 0.3s ease;">
+        <!-- Mode Maintenance Card -->
+        <div class="card card-figma border-0 p-4 mb-4 shadow-sm" style="background-color: {{ !empty($settings['maintenance_mode']) ? 'var(--bs-danger-bg-subtle)' : 'var(--tk-input)' }}; transition: all 0.3s ease;">
             <div class="d-flex justify-content-between align-items-center">
                 <div class="d-flex align-items-center gap-3">
                     <div class="rounded-circle p-2 {{ !empty($settings['maintenance_mode']) ? 'text-danger bg-white' : 'text-caramel bg-white' }} shadow-sm d-flex align-items-center justify-content-center" style="width: 46px; height: 46px;">
@@ -55,7 +54,7 @@
             </div>
         </div>
 
-        <!-- Main Settings 2 Columns (Figma Screenshot 4) -->
+        <!-- Main Settings 2 Columns -->
         <div class="row g-4 mb-4">
             <!-- Left Column: Informasi Umum -->
             <div class="col-lg-7">
@@ -100,25 +99,22 @@
                     </h5>
 
                     @php
-                        $days = [
-                            'Senin' => ['08:00 AM', '08:00 PM'],
-                            'Selasa' => ['08:00 AM', '08:00 PM'],
-                            'Rabu' => ['08:00 AM', '08:00 PM'],
-                            'Kamis' => ['08:00 AM', '08:00 PM'],
-                            'Jumat' => ['08:00 AM', '08:00 PM'],
-                            'Sabtu' => ['09:00 AM', '09:00 PM'],
-                            'Minggu' => ['09:00 AM', '06:00 PM'],
-                        ];
+                        // Saran awal, baru tampil ke pelanggan setelah disimpan
+                        $hours = old('opening_hours', $settings['opening_hours'] ?: array_merge(
+                            array_fill_keys(\App\Services\SettingService::DAYS, ['open' => '08:00', 'close' => '20:00']),
+                            ['Sabtu' => ['open' => '09:00', 'close' => '21:00'], 'Minggu' => ['open' => '09:00', 'close' => '18:00']]
+                        ));
                     @endphp
 
+                    <p class="text-muted small">Kosongkan kedua jam jika toko libur.</p>
                     <div class="d-flex flex-column gap-2">
-                        @foreach($days as $day => $times)
-                            <div class="d-flex align-items-center justify-content-between">
+                        @foreach(\App\Services\SettingService::DAYS as $day)
+                            <div class="d-flex flex-wrap align-items-center gap-1">
                                 <span class="fw-bold text-primary small" style="width: 70px;">{{ $day }}</span>
-                                <div class="d-flex align-items-center gap-1">
-                                    <input type="text" class="form-control form-control-sm text-center border-secondary-subtle bg-bakery-cream fw-semibold" style="width: 90px;" value="{{ $times[0] }}">
-                                    <span class="text-muted small">-</span>
-                                    <input type="text" class="form-control form-control-sm text-center border-secondary-subtle bg-bakery-cream fw-semibold" style="width: 90px;" value="{{ $times[1] }}">
+                                <div class="d-flex gap-1" style="flex: 1 1 210px;">
+                                    @foreach(['open' => 'Jam buka', 'close' => 'Jam tutup'] as $key => $label)
+                                        <input type="time" name="opening_hours[{{ $day }}][{{ $key }}]" aria-label="{{ $label }} {{ $day }}" class="form-control form-control-sm px-1 text-center border-secondary-subtle bg-bakery-cream fw-semibold" style="min-width: 0;" value="{{ $hours[$day][$key] ?? '' }}">
+                                    @endforeach
                                 </div>
                             </div>
                         @endforeach
@@ -127,7 +123,44 @@
             </div>
         </div>
 
-        <!-- Bottom Card: Biaya Pengiriman (Figma Screenshot 4) -->
+        @if($errors->any())
+            <div class="alert alert-danger small" role="alert">
+                @foreach($errors->all() as $error)
+                    <div>{{ $error }}</div>
+                @endforeach
+            </div>
+        @endif
+
+        <!-- Rekening & QRIS yang ditampilkan ke pelanggan -->
+        <div class="card card-figma border-0 p-4 mb-4 shadow-sm">
+            <h5 class="font-serif fw-bold text-primary mb-4 border-bottom border-light pb-2 d-flex align-items-center gap-2">
+                <i class="fa-solid fa-building-columns text-caramel"></i> Pembayaran
+            </h5>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label for="bank_name" class="form-label fw-bold text-primary small">Nama Bank</label>
+                    <input type="text" id="bank_name" name="bank_name" class="form-control form-control-figma" value="{{ old('bank_name', $settings['bank_name']) }}" placeholder="Contoh: BCA">
+                </div>
+                <div class="col-md-4">
+                    <label for="bank_account_number" class="form-label fw-bold text-primary small">Nomor Rekening</label>
+                    <input type="text" id="bank_account_number" name="bank_account_number" class="form-control form-control-figma" value="{{ old('bank_account_number', $settings['bank_account_number']) }}">
+                </div>
+                <div class="col-md-4">
+                    <label for="bank_account_name" class="form-label fw-bold text-primary small">Atas Nama</label>
+                    <input type="text" id="bank_account_name" name="bank_account_name" class="form-control form-control-figma" value="{{ old('bank_account_name', $settings['bank_account_name']) }}">
+                </div>
+                <div class="col-12">
+                    <label for="qris_image" class="form-label fw-bold text-primary small">Gambar QRIS Resmi</label>
+                    @if($settings['qris_image'])
+                        <img src="{{ asset('storage/' . $settings['qris_image']) }}" alt="QRIS saat ini" class="d-block rounded border mb-2" style="height: 120px;">
+                    @endif
+                    <input type="file" id="qris_image" name="qris_image" class="form-control form-control-figma" accept="image/*">
+                    <span class="text-muted small d-block mt-1" style="font-size: 0.7rem;">Unggah QRIS merchant dari bank atau penyedia pembayaran Anda. Maksimal 2MB.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Card: Biaya Pengiriman -->
         <div class="card card-figma border-0 p-4 shadow-sm">
             <h5 class="font-serif fw-bold text-primary mb-4 border-bottom border-light pb-2 d-flex align-items-center gap-2">
                 <i class="fa-solid fa-truck text-caramel"></i> Biaya Pengiriman
@@ -135,13 +168,8 @@
 
             <div class="row g-3 mb-3">
                 <div class="col-md-6">
-                    <label class="form-label fw-bold text-primary small">Biaya Pengiriman Dasar (Rp)</label>
+                    <label class="form-label fw-bold text-primary small">Biaya Pengiriman (Rp)</label>
                     <input type="number" name="shipping_fee" class="form-control form-control-figma" value="{{ old('shipping_fee', $settings['shipping_fee'] ?? 15000) }}" required>
-                </div>
-                <div class="col-md-6">
-                    <label class="form-label fw-bold text-primary small">Batas Jarak Gratis Ongkir (km)</label>
-                    <input type="number" name="free_shipping_km" class="form-control form-control-figma" value="{{ old('free_shipping_km', $settings['free_shipping_km'] ?? 5) }}" required>
-                    <span class="text-muted small d-block mt-1" style="font-size: 0.7rem;">Isi 0 jika tidak ada gratis ongkir.</span>
                 </div>
             </div>
 
@@ -151,5 +179,7 @@
             </div>
         </div>
     </form>
+
+    @include('profile.partials.update-password-form')
 </div>
 @endsection

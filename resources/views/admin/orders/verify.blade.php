@@ -1,27 +1,19 @@
 @extends('layouts.admin')
 
-@section('title', '')
+@section('title', 'Verifikasi Pembayaran')
 
 @section('content')
 <div class="container-fluid p-0">
-    <!-- Top Header & Tabs (Figma Screenshot 2) -->
+    <!-- Top Header & Tabs -->
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
         <div>
-            <h3 class="font-serif fw-bold text-primary mb-1">Verifikasi Pembayaran</h3>
             <p class="text-muted small mb-0">Periksa dan validasi bukti transfer yang diunggah pelanggan sebelum memproses pesanan ke dapur.</p>
         </div>
 
-        <div class="d-flex gap-1 p-1 bg-white rounded-3 border border-secondary-subtle">
-            <button class="btn btn-sm px-3 py-1.5 fw-bold rounded-2 text-primary" style="background-color: #FAF3E8;">
-                Menunggu ({{ $pendingOrders->total() }})
-            </button>
-            <button class="btn btn-sm px-3 py-1.5 text-muted border-0">
-                Riwayat
-            </button>
-        </div>
+        <span class="fw-bold text-primary small">{{ $pendingOrders->total() }} menunggu verifikasi</span>
     </div>
 
-    <!-- Verification Table Card (Figma Screenshot 2) -->
+    <!-- Verification Table Card -->
     <div class="card card-figma border-0 shadow-sm p-0 overflow-hidden">
         <div class="table-responsive">
             <table class="table align-middle table-hover mb-0">
@@ -48,7 +40,6 @@
                                     </div>
                                     <div>
                                         <span class="fw-bold text-primary small d-block mb-0">{{ $order->user->name }}</span>
-                                        <span class="text-muted" style="font-size: 0.7rem;">BCA - xxxx4590</span>
                                     </div>
                                 </div>
                             </td>
@@ -56,12 +47,13 @@
                                 <span class="fw-bold text-primary fs-6">Rp {{ number_format($order->total_amount, 0, ',', '.') }}</span>
                             </td>
                             <td class="py-3">
-                                @php
-                                    $proofImg = str_starts_with($order->payment_proof ?? '', 'http') ? $order->payment_proof : ($order->payment_proof ? asset('storage/' . $order->payment_proof) : 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&q=80&w=200');
-                                @endphp
-                                <a href="{{ $proofImg }}" target="_blank" title="Klik untuk perbesar">
-                                    <img src="{{ $proofImg }}" class="rounded border p-1 bg-white" style="width: 48px; height: 60px; object-fit: cover;">
-                                </a>
+                                @if($order->payment_proof)
+                                    <a href="{{ asset('storage/' . $order->payment_proof) }}" target="_blank" title="Klik untuk perbesar">
+                                        <img src="{{ asset('storage/' . $order->payment_proof) }}" class="rounded border p-1 bg-white" alt="Bukti transfer {{ $order->order_code }}" style="width: 48px; height: 60px; object-fit: cover;">
+                                    </a>
+                                @else
+                                    <span class="text-muted small">Belum ada bukti</span>
+                                @endif
                             </td>
                             <td class="text-end pe-4 py-3">
                                 <div class="d-inline-flex gap-2">
@@ -97,9 +89,11 @@
             </table>
         </div>
 
-        <div class="p-3 bg-white border-top border-light">
-            {{ $pendingOrders->links('pagination::bootstrap-5') }}
-        </div>
+        @if($pendingOrders->hasPages())
+            <div class="p-3 bg-white border-top border-light">
+                {{ $pendingOrders->links('pagination::bootstrap-5') }}
+            </div>
+        @endif
     </div>
 </div>
 @endsection

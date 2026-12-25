@@ -1,16 +1,16 @@
 @extends('layouts.app')
+@section('title', 'Riwayat Pesanan')
 
 @section('content')
 <div class="container py-5">
     <div class="row g-4">
-        <!-- Left Sidebar Card (Figma Layout) -->
+        <!-- Left Sidebar Card -->
         <div class="col-lg-3">
             <div class="card card-figma border-0 p-4 shadow-sm text-center mb-4">
                 @php
                     $user = auth()->user();
-                    $avatar = $user->profile_photo ? asset('storage/' . $user->profile_photo) : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200';
                 @endphp
-                <img src="{{ $avatar }}" class="rounded-circle mx-auto mb-3 border border-light" alt="Avatar" style="width: 72px; height: 72px; object-fit: cover;">
+                <x-avatar :user="$user" class="mx-auto mb-3" />
                 <h6 class="font-serif fw-bold text-primary mb-0">{{ $user->name }}</h6>
                 <span class="text-muted small d-block mb-3" style="font-size: 0.75rem;">Member sejak {{ $user->created_at->format('Y') }}</span>
 
@@ -77,19 +77,19 @@
                                             <span class="font-monospace fw-bold text-primary">#{{ $order->order_code }}</span>
                                         </td>
                                         <td class="py-3 text-muted small">
-                                            {{ $order->created_at->format('d M Y, H:i') }} WIB
+                                            {{ $order->created_at->translatedFormat('d M Y, H:i') }} WIB
                                         </td>
                                         <td class="py-3 fw-bold text-caramel">
                                             Rp {{ number_format($order->total_amount, 0, ',', '.') }}
                                         </td>
                                         <td class="py-3">
                                             <span class="badge {{ $order->status_badge_class }}">
-                                                {{ Str::upper($order->status) }}
+                                                {{ $order->status_label }}
                                             </span>
                                         </td>
                                         <td class="py-3">
                                             <span class="badge {{ $order->payment_status_badge_class }}">
-                                                {{ Str::title(str_replace('_', ' ', $order->payment_status)) }}
+                                                {{ $order->payment_status_label }}
                                             </span>
                                         </td>
                                         <td class="text-end pe-3 py-3">

@@ -3,13 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="{{ asset('favicon.ico') }}?v=roti">
     <title>Sedang Pemeliharaan - {{ $settings['store_name'] ?? 'Toko Pesan Roti' }}</title>
-
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <!-- Styles -->
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
@@ -17,7 +12,7 @@
     <style>
         body {
             background-color: #FAF3DF;
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-family: 'Plus Jakarta Sans Variable', sans-serif;
             color: #4A3B32;
             min-height: 100vh;
             display: flex;
@@ -28,11 +23,11 @@
         }
 
         .font-serif {
-            font-family: 'Playfair Display', Georgia, serif;
+            font-family: 'Baloo 2 Variable', sans-serif;
         }
 
         .maintenance-card {
-            background: #FFFFFF;
+            background: #FFF7EA;
             border-radius: 24px;
             box-shadow: 0 20px 40px rgba(74, 59, 50, 0.08);
             border: 1px solid #EADBCE;
@@ -52,25 +47,25 @@
         .icon-circle {
             width: 90px;
             height: 90px;
-            background: #FFFFFF;
+            background: #FFF7EA;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
             margin: 0 auto 20px;
             box-shadow: 0 10px 25px rgba(200, 157, 124, 0.25);
-            border: 3px solid #C89D7C;
+            border: 3px solid #96643F;
         }
 
         .btn-caramel {
-            background-color: #C89D7C;
+            background-color: #96643F;
             color: #FFFFFF;
             font-weight: 600;
             border: none;
             transition: all 0.3s ease;
         }
         .btn-caramel:hover {
-            background-color: #B58A69;
+            background-color: #7D5233;
             color: #FFFFFF;
             transform: translateY(-2px);
         }
@@ -103,9 +98,9 @@
 
         <!-- Body Content -->
         <div class="p-4 p-md-5">
-            <h4 class="font-serif fw-bold text-primary mb-3">Toko Roti Sedang Pemeliharaan Routine</h4>
+            <h4 class="font-serif fw-bold text-primary mb-3">Toko Sedang Pemeliharaan</h4>
             <p class="text-muted mb-4" style="line-height: 1.7; font-size: 0.95rem;">
-                Kami sedang merawat dan memperbarui sistem oven digital kami untuk menghadirkan pengalaman belanja roti artisanal yang lebih segar, lancar, dan terbaik bagi Anda. Silakan kembali beberapa saat lagi.
+                Pemesanan online sedang ditutup sementara. Silakan kembali beberapa saat lagi.
             </p>
 
             <!-- Footer & Admin Link -->

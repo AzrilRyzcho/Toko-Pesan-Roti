@@ -1,53 +1,144 @@
-// Toko Pesan Roti - Premium Figma Bakery Theme (100% Figma Match)
+// Toko Pesan Roti
 
-// 1. Google Fonts
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap');
+// 1. Font, disimpan di dalam web
+@import "@fontsource-variable/baloo-2/wght.css";
+@import "@fontsource-variable/plus-jakarta-sans/wght.css";
 
-// 2. Custom Color Palette from Figma
+// 2. Custom Color Palette
 $body-bg: #FFFDF5;         // Soft warm cream background
 $primary-brown: #4A3319;   // Deep warm brown for headings and main brand
-$caramel: #C89D7C;         // Warm caramel button/accent color
-$caramel-hover: #b38867;   // Darker caramel
+$caramel: #96643F;         // Warm caramel button/accent color
+$caramel-hover: #7D5233;   // Darker caramel
 $input-bg: #FAF6ED;        // Input background
 $input-border: #EADBCE;    // Input border
 
 $primary: #4A3319;
-$secondary: #C89D7C;
+$secondary: #96643F;
 $link-color: #4A3319;
-$link-hover-color: #C89D7C;
+$link-hover-color: #96643F;
 
-$font-serif: 'Playfair Display', serif;
-$font-sans: 'Plus Jakarta Sans', sans-serif;
+$font-heading: 'Baloo 2 Variable', sans-serif;
+$font-sans: 'Plus Jakarta Sans Variable', sans-serif;
 
 // 3. Import Bootstrap
 @import 'bootstrap/scss/bootstrap';
 @import "@fortawesome/fontawesome-free/css/all.css";
 
+// Warna yang berubah menurut tema
+:root, [data-bs-theme] {
+    --tk-page: #FAF0E0;
+    --tk-surface: #FFF7EA;
+    --tk-input: #F8ECDA;
+    --tk-soft: #F0DFC6;
+    --tk-soft-2: #F5E8D3;
+    --tk-ink: #4A3319;
+    --tk-ink-2: #593E22;
+    --tk-muted: #7A614A;
+    --tk-accent: #8A5A36;
+    --tk-line: #E3CFB4;
+    --tk-hero: #FDE8D8;
+
+    --bs-body-bg: var(--tk-surface);
+    --bs-body-color: var(--tk-ink);
+    --bs-emphasis-color: var(--tk-ink);
+    --bs-border-color: var(--tk-line);
+    --bs-secondary-border-subtle: var(--tk-line);
+    --bs-tertiary-bg: var(--tk-input);
+}
+
+[data-bs-theme="dark"] {
+    --tk-page: #1A130D;
+    --tk-surface: #261C14;
+    --tk-input: #30241A;
+    --tk-soft: #3C2D20;
+    --tk-soft-2: #2C2118;
+    --tk-ink: #F3E6D3;
+    --tk-ink-2: #E8D5BC;
+    --tk-muted: #C0A78D;
+    --tk-accent: #DDAA80;
+    --tk-line: #4A3828;
+    --tk-hero: #3A2416;
+
+    --bs-body-bg: var(--tk-page);
+
+    .text-dark:not(.bg-warning, .bg-info) { color: var(--tk-ink) !important; }
+    .text-danger { color: #F2918F !important; }
+    .text-success { color: #7CCB9A !important; }
+
+    .btn-outline-secondary {
+        --bs-btn-color: var(--tk-accent);
+        --bs-btn-border-color: var(--tk-accent);
+    }
+
+}
+
+// Pengganti putih bawaan Bootstrap, berlaku di kedua tema
+.bg-white { background-color: var(--tk-surface) !important; }
+.bg-light { background-color: var(--tk-input) !important; }
+.border-light, .border-white { border-color: var(--tk-line) !important; }
+
+.btn-light, .btn-white {
+    --bs-btn-bg: var(--tk-input);
+    --bs-btn-color: var(--tk-ink);
+    --bs-btn-border-color: var(--tk-line);
+    --bs-btn-hover-bg: var(--tk-soft);
+    --bs-btn-hover-color: var(--tk-ink);
+    --bs-btn-hover-border-color: var(--tk-line);
+    --bs-btn-disabled-bg: var(--tk-input);
+    --bs-btn-disabled-color: var(--tk-muted);
+    --bs-btn-disabled-border-color: var(--tk-line);
+}
+
+.swal2-popup {
+    background: var(--tk-surface);
+    color: var(--tk-ink);
+}
+
+.theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--tk-line);
+    border-radius: 50%;
+    background-color: transparent;
+    color: var(--tk-ink);
+    flex-shrink: 0;
+
+    .theme-icon-light { display: none; }
+}
+
+[data-bs-theme="dark"] .theme-toggle {
+    .theme-icon-dark { display: none; }
+    .theme-icon-light { display: inline-block; }
+}
+
 // 4. Zero Blue Strict Palette Overrides
 body {
-    background-color: $body-bg;
-    color: #4A3319;
+    background-color: var(--tk-page);
+    color: var(--tk-ink);
     font-family: $font-sans;
     overflow-x: hidden;
 }
 
 a {
-    color: #4A3319;
+    color: var(--tk-ink);
     text-decoration: none;
     transition: color 0.2s ease;
     &:hover, &:focus {
-        color: #C89D7C;
+        color: var(--tk-accent);
     }
 }
 
 h1, h2, h3, h4, h5, h6, .font-serif {
-    font-family: $font-serif;
-    color: #4A3319;
+    font-family: $font-heading;
+    color: var(--tk-ink);
     font-weight: 700;
 }
 
 .text-primary {
-    color: #4A3319 !important;
+    color: var(--tk-ink) !important;
 }
 
 .bg-primary {
@@ -55,24 +146,66 @@ h1, h2, h3, h4, h5, h6, .font-serif {
 }
 
 .text-muted {
-    color: #8C735C !important;
+    color: var(--tk-muted) !important;
 }
 
 .text-caramel {
-    color: #C89D7C !important;
+    color: var(--tk-accent) !important;
+}
+
+.bg-caramel {
+    background-color: #96643F !important;
 }
 
 .bg-bakery-cream {
-    background-color: #FFFDF5 !important;
+    background-color: var(--tk-page) !important;
 }
 
+// Tidak 100% bening: menu ikut turun saat digulir, tulisannya harus tetap terbaca di atas foto
+.navbar-glass {
+    top: 12px;
+    width: calc(100% - 24px);
+    max-width: 1400px;
+    margin: 12px auto 0;
+    border: 1px solid var(--tk-line);
+    border-radius: 2.75rem;
+    box-shadow: 0 6px 24px rgba(74, 51, 25, 0.08);
+    background-color: color-mix(in srgb, var(--tk-surface) 65%, transparent);
+    backdrop-filter: blur(12px);
+
+    .btn-caramel { border-radius: 50px; }
+}
+
+// Margin atas negatif: latar naik sampai ke balik menu yang melayang
+.hero-roti {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: calc(100vh + 30px);
+    margin-top: -120px;
+    padding: 150px 0 60px;
+    overflow: hidden;
+    background-color: var(--tk-hero);
+    color: var(--tk-ink-2);
+}
+
+.hero-sudut {
+    position: absolute;
+    width: min(34vw, 380px);
+    opacity: 0.28;
+    pointer-events: none;
+}
+
+.hero-sudut-kiri { top: -70px; left: -60px; }
+.hero-sudut-kanan { right: -70px; bottom: -80px; transform: rotate(180deg); }
+
 .bg-bakery-footer {
-    background-color: #F8F3E6 !important;
+    background-color: var(--tk-soft-2) !important;
 }
 
 // Buttons
 .btn-caramel {
-    background-color: #C89D7C;
+    background-color: #96643F;
     color: #FFFFFF !important;
     border: none;
     font-weight: 600;
@@ -85,7 +218,7 @@ h1, h2, h3, h4, h5, h6, .font-serif {
     justify-content: center;
 
     &:hover, &:focus {
-        background-color: #b38867;
+        background-color: #7D5233;
         color: #FFFFFF !important;
         transform: translateY(-1px);
         box-shadow: 0 4px 12px rgba(200, 157, 124, 0.3);
@@ -94,8 +227,8 @@ h1, h2, h3, h4, h5, h6, .font-serif {
 
 .btn-caramel-outline {
     background-color: transparent;
-    color: #4A3319 !important;
-    border: 1.5px solid #4A3319;
+    color: var(--tk-ink) !important;
+    border: 1.5px solid var(--tk-ink);
     font-weight: 600;
     padding: 0.55rem 1.2rem;
     border-radius: 8px;
@@ -112,13 +245,13 @@ h1, h2, h3, h4, h5, h6, .font-serif {
 }
 
 .btn-link {
-    color: #4A3319 !important;
+    color: var(--tk-ink) !important;
     &:hover {
-        color: #C89D7C !important;
+        color: var(--tk-accent) !important;
     }
 }
 
-// Filter pills (Responsive Flex Wrap on Desktop + Smooth Scroll Controls)
+// Filter pills
 .category-filter-wrapper {
     display: flex;
     align-items: center;
@@ -128,9 +261,9 @@ h1, h2, h3, h4, h5, h6, .font-serif {
         width: 32px;
         height: 32px;
         border-radius: 50%;
-        background-color: #FFFFFF;
-        border: 1px solid #EADBCE;
-        color: #4A3319;
+        background-color: var(--tk-surface);
+        border: 1px solid var(--tk-line);
+        color: var(--tk-ink);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -141,9 +274,9 @@ h1, h2, h3, h4, h5, h6, .font-serif {
         z-index: 5;
 
         &:hover {
-            background-color: #C89D7C;
+            background-color: #96643F;
             color: #FFFFFF;
-            border-color: #C89D7C;
+            border-color: var(--tk-accent);
             transform: scale(1.1);
         }
     }
@@ -167,7 +300,7 @@ h1, h2, h3, h4, h5, h6, .font-serif {
                 height: 4px;
             }
             &::-webkit-scrollbar-thumb {
-                background: #C89D7C;
+                background: #96643F;
                 border-radius: 10px;
             }
         }
@@ -175,33 +308,29 @@ h1, h2, h3, h4, h5, h6, .font-serif {
 }
 
 .btn-pill-filter {
-    background-color: #F3EBDD;
-    color: #593E22;
+    background-color: var(--tk-soft);
+    color: var(--tk-ink-2);
     border: 1px solid transparent;
     border-radius: 50px;
     padding: 0.45rem 1.3rem;
     font-weight: 600;
     font-size: 0.85rem;
     text-decoration: none;
-    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: background-color 0.2s ease, color 0.2s ease;
     flex-shrink: 0;
 
     &:hover {
         background-color: #593E22;
         color: #F7D070 !important;
-        transform: translateY(-3px) scale(1.03);
-        box-shadow: 0 6px 18px rgba(89, 62, 34, 0.22);
     }
 
     &.active {
-        background-color: #C89D7C;
+        background-color: #96643F;
         color: #FFFFFF !important;
-        box-shadow: 0 6px 18px rgba(200, 157, 124, 0.4);
-        transform: translateY(-2px) scale(1.02);
     }
 }
 
-// Bakery Custom Pagination Styling (Figma Image 1 Fix)
+// Pagination
 .pagination {
     margin-bottom: 0;
     gap: 6px;
@@ -211,18 +340,18 @@ h1, h2, h3, h4, h5, h6, .font-serif {
     .page-item {
         .page-link {
             border-radius: 8px !important;
-            border: 1px solid #EADBCE;
-            background-color: #FAF6ED;
-            color: #4A3319;
+            border: 1px solid var(--tk-line);
+            background-color: var(--tk-input);
+            color: var(--tk-ink);
             font-weight: 600;
             font-size: 0.88rem;
             padding: 0.45rem 0.9rem;
             transition: all 0.2s ease;
 
             &:hover {
-                background-color: #F3EBDD;
-                color: #C89D7C;
-                border-color: #C89D7C;
+                background-color: var(--tk-soft);
+                color: var(--tk-accent);
+                border-color: var(--tk-accent);
             }
         }
 
@@ -234,47 +363,27 @@ h1, h2, h3, h4, h5, h6, .font-serif {
         }
 
         &.disabled .page-link {
-            background-color: #FAF6ED;
+            background-color: var(--tk-input);
             color: #B5A292;
-            border-color: #EADBCE;
+            border-color: var(--tk-line);
             opacity: 0.6;
         }
     }
 }
 
-// Category Card Overlay - Compact Figma Proportions with Rich Animations
+// Category Card Overlay
 .category-card-overlay {
     position: relative;
     height: 220px;
     border-radius: 16px;
     overflow: hidden;
     box-shadow: 0 6px 20px rgba(74, 51, 25, 0.08);
-    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-
-    &::before {
-        content: '';
-        position: absolute;
-        top: -50%;
-        left: -50%;
-        width: 200%;
-        height: 200%;
-        background: linear-gradient(
-            45deg,
-            transparent 45%,
-            rgba(255, 255, 255, 0.28) 50%,
-            transparent 55%
-        );
-        transform: translateX(-100%) translateY(-100%);
-        transition: transform 0.8s ease-in-out;
-        z-index: 3;
-        pointer-events: none;
-    }
 
     img {
         width: 100%;
         height: 100%;
         object-fit: cover;
-        transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s ease;
+        transition: transform 0.4s ease;
     }
 
     &::after {
@@ -287,25 +396,6 @@ h1, h2, h3, h4, h5, h6, .font-serif {
         background: linear-gradient(to top, rgba(30, 20, 10, 0.88) 0%, rgba(30, 20, 10, 0.4) 55%, rgba(0, 0, 0, 0) 100%);
         z-index: 1;
         border-radius: 0 0 16px 16px;
-        transition: opacity 0.4s ease;
-    }
-
-    .category-glass-tag {
-        position: absolute;
-        top: 14px;
-        left: 14px;
-        z-index: 2;
-        background: rgba(255, 255, 255, 0.88);
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
-        color: #593E22;
-        font-size: 0.72rem;
-        font-weight: 700;
-        padding: 4px 12px;
-        border-radius: 20px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-        letter-spacing: 0.3px;
-        transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s ease, color 0.3s ease;
     }
 
     .overlay-content {
@@ -314,16 +404,14 @@ h1, h2, h3, h4, h5, h6, .font-serif {
         left: 20px;
         right: 20px;
         z-index: 2;
-        transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 
         h4, .category-title {
             font-size: 1.25rem;
             margin-bottom: 3px;
             color: #FFFFFF !important;
-            font-family: $font-serif;
+            font-family: $font-heading;
             font-weight: 700;
             text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
-            transition: transform 0.3s ease, color 0.3s ease;
         }
 
         .category-link-text {
@@ -333,198 +421,72 @@ h1, h2, h3, h4, h5, h6, .font-serif {
             display: inline-flex;
             align-items: center;
             gap: 4px;
-            transition: color 0.3s ease;
-
-            i {
-                transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-            }
         }
     }
 
-    &:hover {
-        transform: translateY(-8px) scale(1.02);
-        box-shadow: 0 16px 36px rgba(74, 51, 25, 0.22);
-
-        &::before {
-            transform: translateX(100%) translateY(100%);
-        }
-
-        img {
-            transform: scale(1.12);
-            filter: brightness(1.06);
-        }
-
-        .category-glass-tag {
-            transform: translateY(-2px) scale(1.05);
-            background: #593E22;
-            color: #F7D070;
-        }
-
-        .overlay-content {
-            transform: translateY(-4px);
-
-            .category-title {
-                color: #FFFFFF !important;
-            }
-
-            .category-link-text {
-                color: #F7D070;
-
-                i {
-                    transform: translateX(6px);
-                }
-            }
-        }
-    }
+    &:hover img { transform: scale(1.04); }
 }
 
-// Clean Figma Catalog Item (Image 1 - No White Box Container)
+// Catalog Item
 .catalog-item-figma {
-    position: relative;
-    background: transparent;
-    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-
     .catalog-image-box {
         position: relative;
         height: 230px;
         border-radius: 16px;
         overflow: hidden;
         box-shadow: 0 6px 18px rgba(74, 51, 25, 0.06);
-        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 
-        &::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 60%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
-            transform: translateX(-150%) skewX(-25deg);
-            transition: none;
-            pointer-events: none;
-            z-index: 5;
+        @media (max-width: 575.98px) {
+            height: 160px;
         }
 
         img {
             width: 100%;
             height: 100%;
             object-fit: cover;
-            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), filter 0.4s ease;
+            transition: transform 0.4s ease;
         }
-    }
-
-    .catalog-bestseller-badge {
-        position: absolute;
-        top: 12px;
-        left: 12px;
-        background-color: rgba(255, 255, 255, 0.88);
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
-        color: #4A3319;
-        font-size: 0.68rem;
-        font-weight: 700;
-        padding: 0.35rem 0.85rem;
-        border-radius: 50px;
-        z-index: 10;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease, color 0.3s ease;
     }
 
     .catalog-category-pill {
         display: inline-block;
-        background-color: #F3EBDD;
-        color: #593E22;
+        background-color: var(--tk-soft);
+        color: var(--tk-ink-2);
         font-size: 0.72rem;
         font-weight: 600;
         padding: 0.3rem 0.8rem;
         border-radius: 50px;
         margin-top: 12px;
         margin-bottom: 8px;
-        transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .catalog-item-title {
         font-family: $font-sans;
         font-weight: 700;
-        color: #4A3319;
+        color: var(--tk-ink);
         font-size: 1rem;
         margin-bottom: 4px;
-        transition: color 0.3s ease, transform 0.3s ease;
     }
 
     .catalog-item-price {
-        color: #C89D7C;
+        color: var(--tk-accent);
         font-size: 0.9rem;
         font-weight: 600;
         margin-bottom: 14px;
-        transition: color 0.3s ease;
     }
 
-    // Wishlist Favorite Heart Button Animation
-    .btn.rounded-circle {
-        transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease, background-color 0.3s ease;
-
-        i {
-            transition: transform 0.3s ease, color 0.3s ease;
-        }
-
-        &:hover {
-            transform: scale(1.18) rotate(10deg);
-            box-shadow: 0 8px 20px rgba(89, 62, 34, 0.22) !important;
-            
-            i {
-                transform: scale(1.2);
-            }
-        }
-
-        &:active {
-            transform: scale(0.92);
-        }
-    }
-
-    &:hover {
-        transform: translateY(-8px) scale(1.015);
-
-        .catalog-image-box {
-            box-shadow: 0 18px 38px rgba(74, 51, 25, 0.16);
-
-            &::before {
-                animation: shimmerSweep 0.85s ease-in-out;
-            }
-
-            img {
-                transform: scale(1.08);
-                filter: brightness(1.04);
-            }
-        }
-
-        .catalog-bestseller-badge {
-            transform: translateY(-2px) scale(1.05);
-            background-color: #593E22;
-            color: #F7D070;
-        }
-
-        .catalog-category-pill {
-            background-color: #593E22;
-            color: #F7D070;
-            transform: translateX(2px);
-        }
-
-        .catalog-item-title {
-            color: #593E22;
-            transform: translateX(2px);
-        }
-
-        .catalog-item-price {
-            color: #593E22;
-        }
-    }
+    &:hover .catalog-image-box img { transform: scale(1.04); }
 }
 
 // Inputs
 .input-icon-group {
     position: relative;
+
+    // Ikon error bawaan Bootstrap bertumpuk dengan ikon mata
+    .form-control.is-invalid {
+        background-image: none;
+        border-color: var(--bs-form-invalid-border-color) !important;
+    }
 
     .input-icon-start {
         position: absolute;
@@ -547,24 +509,24 @@ h1, h2, h3, h4, h5, h6, .font-serif {
         z-index: 10;
 
         &:hover {
-            color: #4A3319;
+            color: var(--tk-ink);
         }
     }
 
     .form-control-figma {
-        background-color: #FAF6ED;
-        border: 1px solid #EADBCE;
+        background-color: var(--tk-input);
+        border: 1px solid var(--tk-line);
         border-radius: 8px;
         padding-left: 42px;
         padding-right: 42px;
         height: 48px;
-        color: #4A3319;
+        color: var(--tk-ink);
         font-size: 0.9rem;
         transition: all 0.2s ease;
 
         &:focus {
-            background-color: #FFFFFF;
-            border-color: #C89D7C;
+            background-color: var(--tk-surface);
+            border-color: var(--tk-accent);
             box-shadow: 0 0 0 3px rgba(200, 157, 124, 0.2);
             outline: none;
         }
@@ -575,15 +537,21 @@ h1, h2, h3, h4, h5, h6, .font-serif {
     }
 }
 
+// Chrome memberi latar biru pada isian otomatis, dan hanya bisa ditimpa lewat bayangan
+.form-control:-webkit-autofill {
+    -webkit-text-fill-color: var(--tk-ink);
+    box-shadow: 0 0 0 1000px var(--tk-surface) inset !important;
+}
+
 .form-control, .form-select {
-    background-color: #FAF6ED;
-    border: 1px solid #EADBCE;
-    color: #4A3319;
+    background-color: var(--tk-input);
+    border: 1px solid var(--tk-line);
+    color: var(--tk-ink);
     &:focus {
-        background-color: #FFFFFF;
-        border-color: #C89D7C;
+        background-color: var(--tk-surface);
+        border-color: var(--tk-accent);
         box-shadow: 0 0 0 3px rgba(200, 157, 124, 0.2);
-        color: #4A3319;
+        color: var(--tk-ink);
     }
 }
 
@@ -602,7 +570,7 @@ h1, h2, h3, h4, h5, h6, .font-serif {
         left: 40px;
         right: 40px;
         height: 2px;
-        background: #EADBCE;
+        background: var(--tk-line);
         z-index: 1;
     }
 
@@ -616,8 +584,8 @@ h1, h2, h3, h4, h5, h6, .font-serif {
             width: 48px;
             height: 48px;
             border-radius: 50%;
-            background: #F3EBDD;
-            color: #8C735C;
+            background: var(--tk-soft);
+            color: var(--tk-muted);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -627,34 +595,34 @@ h1, h2, h3, h4, h5, h6, .font-serif {
         }
 
         &.active .step-icon {
-            background: #C89D7C;
+            background: #96643F;
             color: #FFFFFF;
         }
 
         .step-label {
             font-size: 0.8rem;
             font-weight: 700;
-            color: #4A3319;
+            color: var(--tk-ink);
             margin-bottom: 2px;
         }
 
         .step-time {
             font-size: 0.7rem;
-            color: #8C735C;
+            color: var(--tk-muted);
         }
     }
 }
 
 // Cards
 .card-figma {
-    background: #FFFFFF;
+    background: var(--tk-surface);
     border-radius: 16px;
-    border: 1px solid #F0E6D8;
+    border: 1px solid var(--tk-line);
     box-shadow: 0 8px 25px rgba(74, 51, 25, 0.04);
 }
 
 .border-caramel {
-    border-color: #C89D7C !important;
+    border-color: var(--tk-accent) !important;
 }
 
 // Profile Navigation List Group
@@ -663,7 +631,7 @@ h1, h2, h3, h4, h5, h6, .font-serif {
     align-items: center;
     gap: 10px;
     padding: 12px 16px;
-    color: #4A3319;
+    color: var(--tk-ink);
     font-weight: 600;
     font-size: 0.88rem;
     border-radius: 8px;
@@ -671,45 +639,35 @@ h1, h2, h3, h4, h5, h6, .font-serif {
     transition: all 0.2s ease;
 
     &:hover, &.active {
-        background-color: #F3EBDD;
-        color: #4A3319 !important;
+        background-color: var(--tk-soft);
+        color: var(--tk-ink) !important;
     }
 }
 
-// Auth Split Layout (100% Match with Reference Screenshot Gambar 2)
+// Auth Split Layout
 .auth-split-wrapper {
     display: flex;
     min-height: 100vh;
     width: 100%;
-    background-color: #FAF3DF;
+    background-color: var(--tk-page);
 
-    .auth-left-image {
-        flex: 1;
-        width: 50%;
-        padding: 5rem 4.5rem;
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-start;
+    .auth-side {
         position: relative;
-        background: linear-gradient(to bottom, rgba(250, 243, 223, 0.72) 0%, rgba(246, 237, 212, 0.88) 100%), url('https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&q=80&w=1200') no-repeat center center;
-        background-size: cover;
+        width: 50%;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 3rem;
+        overflow: hidden;
+        text-align: center;
+        background-color: var(--tk-hero);
+        color: var(--tk-ink-2);
+    }
 
-        .auth-brand-title {
-            font-family: $font-serif;
-            font-size: 2.4rem;
-            font-weight: 700;
-            color: #4A3319;
-            margin-bottom: 0.8rem;
-        }
-
-        .auth-brand-desc {
-            font-size: 0.92rem;
-            color: #593E22;
-            line-height: 1.7;
-            max-width: 420px;
-            font-weight: 500;
-            opacity: 0.95;
-        }
+    .auth-side-art {
+        width: min(100%, 460px);
+        max-height: 55vh;
+        margin-bottom: 1.5rem;
     }
 
     .auth-right-form {
@@ -720,27 +678,25 @@ h1, h2, h3, h4, h5, h6, .font-serif {
         flex-direction: column;
         justify-content: center;
         align-items: center;
-        background-color: #FAF3DF;
-
         .auth-form-inner {
             width: 100%;
             max-width: 440px;
         }
 
         .form-control-figma {
-            background-color: #FFFFFF !important;
-            border: 1px solid #EADBCE !important;
-            border-radius: 8px;
+            background-color: var(--tk-surface) !important;
+            border: 1px solid var(--tk-line) !important;
+            border-radius: 12px;
             padding-left: 42px;
             padding-right: 42px;
             height: 48px;
-            color: #4A3319;
+            color: var(--tk-ink);
             font-size: 0.9rem;
             transition: all 0.2s ease;
 
             &:focus {
-                background-color: #FFFFFF !important;
-                border-color: #C89D7C !important;
+                background-color: var(--tk-surface) !important;
+                border-color: var(--tk-accent) !important;
                 box-shadow: 0 0 0 3px rgba(200, 157, 124, 0.2);
             }
         }
@@ -750,12 +706,6 @@ h1, h2, h3, h4, h5, h6, .font-serif {
 @media (max-width: 991.98px) {
     .auth-split-wrapper {
         flex-direction: column;
-
-        .auth-left-image {
-            width: 100%;
-            min-height: 220px;
-            padding: 2.5rem 1.5rem;
-        }
 
         .auth-right-form {
             width: 100%;
@@ -781,24 +731,6 @@ h1, h2, h3, h4, h5, h6, .font-serif {
     }
 }
 
-@keyframes floatHero {
-    0%, 100% {
-        transform: translateY(0px) rotate(0deg);
-    }
-    50% {
-        transform: translateY(-10px) rotate(0.6deg);
-    }
-}
-
-@keyframes pulseGlow {
-    0%, 100% {
-        box-shadow: 0 0 0 0 rgba(200, 157, 124, 0.4);
-    }
-    50% {
-        box-shadow: 0 0 0 8px rgba(200, 157, 124, 0);
-    }
-}
-
 .animate-fade-in-up {
     animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
@@ -821,115 +753,5 @@ h1, h2, h3, h4, h5, h6, .font-serif {
 .animate-delay-4 {
     animation-delay: 0.5s;
     opacity: 0;
-}
-
-.floating-hero-img {
-    animation: floatHero 5s ease-in-out infinite;
-    transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-    &:hover {
-        transform: scale(1.025);
-    }
-}
-
-.badge-pulse {
-    animation: pulseGlow 2.5s infinite;
-}
-
-.btn-hover-bounce {
-    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-    &:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 8px 20px rgba(200, 157, 124, 0.35);
-    }
-}
-
-@keyframes shimmerSweep {
-    0% {
-        transform: translateX(-150%) skewX(-25deg);
-    }
-    100% {
-        transform: translateX(250%) skewX(-25deg);
-    }
-}
-
-@keyframes iconRotateBounce {
-    0% {
-        transform: scale(1) rotate(0deg);
-    }
-    50% {
-        transform: scale(1.22) rotate(14deg);
-    }
-    100% {
-        transform: scale(1.12) rotate(6deg);
-    }
-}
-
-.feature-badge-card {
-    position: relative;
-    background: #FFFFFF;
-    border: 1px solid #EADBCE;
-    border-radius: 16px;
-    padding: 1rem 1.25rem;
-    overflow: hidden;
-    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-    box-shadow: 0 4px 14px rgba(74, 59, 50, 0.04);
-
-    &::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 60%;
-        height: 100%;
-        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
-        transform: translateX(-150%) skewX(-25deg);
-        transition: none;
-        pointer-events: none;
-        z-index: 3;
-    }
-
-    .feature-icon-wrapper {
-        width: 44px;
-        height: 44px;
-        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-        background-color: #F8F3EA !important;
-        box-shadow: 0 2px 8px rgba(200, 157, 124, 0.12);
-
-        i {
-            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s ease;
-        }
-    }
-
-    .feature-title {
-        transition: transform 0.3s ease, color 0.3s ease;
-    }
-
-    &:hover {
-        transform: translateY(-6px) scale(1.015);
-        border-color: #C89D7C;
-        background: linear-gradient(135deg, #FFFFFF 0%, #FAF5ED 100%);
-        box-shadow: 0 14px 30px rgba(89, 62, 34, 0.12);
-
-        &::before {
-            animation: shimmerSweep 0.85s ease-in-out;
-        }
-
-        .feature-icon-wrapper {
-            background-color: #593E22 !important;
-            color: #F7D070 !important;
-            transform: scale(1.12) rotate(6deg);
-            box-shadow: 0 6px 16px rgba(89, 62, 34, 0.25);
-
-            i {
-                animation: iconRotateBounce 0.5s ease-in-out forwards;
-                color: #F7D070 !important;
-            }
-        }
-
-        .feature-title {
-            color: #593E22 !important;
-            transform: translateX(3px);
-        }
-    }
 }
 

@@ -1,4 +1,5 @@
 @extends('layouts.app')
+@section('title', 'Favorit')
 
 @section('content')
 <div class="container py-5">
@@ -8,9 +9,8 @@
             <div class="card card-figma border-0 p-4 shadow-sm text-center mb-4">
                 @php
                     $user = auth()->user();
-                    $avatar = $user->profile_photo ? asset('storage/' . $user->profile_photo) : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200';
                 @endphp
-                <img src="{{ $avatar }}" class="rounded-circle mx-auto mb-3 border border-light" alt="Avatar" style="width: 72px; height: 72px; object-fit: cover;">
+                <x-avatar :user="$user" class="mx-auto mb-3" />
                 <h6 class="font-serif fw-bold text-primary mb-0">{{ $user->name }}</h6>
                 <span class="text-muted small d-block mb-3" style="font-size: 0.75rem;">Member sejak {{ $user->created_at->format('Y') }}</span>
 
@@ -82,21 +82,12 @@
                                         </form>
 
                                         <div style="height: 180px; overflow: hidden;">
-                                            @php
-                                                if (str_starts_with($product->image ?? '', 'http')) {
-                                                    $imgSrc = $product->image;
-                                                } elseif ($product->image) {
-                                                    $imgSrc = str_starts_with($product->image, 'images/') ? asset($product->image) : asset('storage/' . $product->image);
-                                                } else {
-                                                    $imgSrc = 'https://images.unsplash.com/photo-1549931319-a545dcf3bc73?auto=format&fit=crop&q=80&w=400';
-                                                }
-                                            @endphp
-                                            <img src="{{ $imgSrc }}" class="w-100 h-100" style="object-fit: cover;" alt="{{ $product->name }}" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&q=80&w=800';">
+                                            <x-product-image :product="$product" class="w-100 h-100" style="object-fit: cover;" />
                                         </div>
 
                                         <div class="card-body p-3 d-flex flex-column justify-content-between">
                                             <div>
-                                                <span class="badge text-uppercase mb-1" style="background-color: #FAF6ED; color: #8C6B47; font-size: 0.65rem;">
+                                                <span class="badge text-uppercase mb-1" style="background-color: var(--tk-input); color: var(--tk-muted); font-size: 0.65rem;">
                                                     {{ $product->category->name ?? 'Roti' }}
                                                 </span>
                                                 <h6 class="font-serif fw-bold text-primary mb-1">{{ $product->name }}</h6>

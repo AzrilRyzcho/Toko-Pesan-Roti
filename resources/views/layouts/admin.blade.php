@@ -4,11 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ config('app.name', 'Toko Pesan Roti') }} - Admin Panel</title>
+    <link rel="icon" href="{{ asset('favicon.ico') }}?v=roti">
+    <title>{{ \App\Services\SettingService::get('store_name') }} - Admin Panel</title>
 
     <!-- Vite Assets (Bootstrap 5, FontAwesome, SCSS) -->
+    <x-theme-init />
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
         html {
@@ -22,13 +23,13 @@
             top: 0;
             left: 0;
             overflow-y: auto;
-            background-color: #FFFDF5;
-            border-right: 1px solid #EADBCE;
+            background-color: var(--tk-page);
+            border-right: 1px solid var(--tk-line);
             z-index: 100;
             flex-shrink: 0;
         }
         .admin-sidebar .nav-link {
-            color: #4A3319;
+            color: var(--tk-ink);
             font-weight: 500;
             padding: 10px 18px;
             border-radius: 10px;
@@ -39,21 +40,25 @@
             font-size: 0.9rem;
             transition: all 0.2s ease;
         }
+        .admin-sidebar .nav-link i {
+            width: 26px;
+            text-align: center;
+        }
         .admin-sidebar .nav-link:hover, .admin-sidebar .nav-link.active {
-            background-color: #F8F2E6;
-            color: #4A3319;
+            background-color: var(--tk-soft-2);
+            color: var(--tk-ink);
             font-weight: 700;
         }
         .admin-main {
             flex-grow: 1;
             margin-left: 250px;
-            background-color: #FAF6ED;
+            background-color: var(--tk-input);
             min-height: 100vh;
             width: calc(100% - 250px);
         }
         .admin-topbar {
-            background-color: #FFFDF5;
-            border-bottom: 1px solid #EADBCE;
+            background-color: var(--tk-page);
+            border-bottom: 1px solid var(--tk-line);
             padding: 14px 28px;
         }
 
@@ -115,7 +120,7 @@
 
             .card, .card-figma {
                 box-shadow: none !important;
-                border: 1px solid #EADBCE !important;
+                border: 1px solid var(--tk-line) !important;
                 page-break-inside: avoid;
                 break-inside: avoid;
             }
@@ -132,7 +137,7 @@
 </head>
 <body class="bg-bakery-cream">
     <div class="d-flex">
-        <!-- Figma Admin Sidebar (Screenshot 2) -->
+        <!-- Admin Sidebar -->
         <aside class="admin-sidebar p-3 d-flex flex-column justify-content-between no-print">
             <div>
                 <!-- Brand Header -->
@@ -155,7 +160,7 @@
                         <i class="fa-solid fa-boxes-stacked fs-5 text-caramel"></i> Stok
                     </a>
                     <a href="{{ route('admin.orders.index') }}" class="nav-link justify-content-between {{ request()->routeIs('admin.orders*') ? 'active' : '' }}">
-                        <div class="d-flex align-items-center gap-2">
+                        <div class="d-flex align-items-center" style="gap: 12px;">
                             <i class="fa-solid fa-clipboard-list fs-5 text-caramel"></i> Kelola Pesanan
                         </div>
                         @php
@@ -167,6 +172,9 @@
                     </a>
                     <a href="{{ route('admin.customers.index') }}" class="nav-link {{ request()->routeIs('admin.customers*') ? 'active' : '' }}">
                         <i class="fa-solid fa-users fs-5 text-caramel"></i> Pelanggan
+                    </a>
+                    <a href="{{ route('admin.reviews.index') }}" class="nav-link {{ request()->routeIs('admin.reviews*') ? 'active' : '' }}">
+                        <i class="fa-solid fa-star fs-5 text-caramel"></i> Ulasan
                     </a>
                     <a href="{{ route('admin.reports.index') }}" class="nav-link {{ request()->routeIs('admin.reports*') ? 'active' : '' }}">
                         <i class="fa-solid fa-chart-line fs-5 text-caramel"></i> Laporan Penjualan
@@ -180,15 +188,16 @@
 
         <!-- Admin Main Content Body -->
         <div class="admin-main d-flex flex-column">
-            <!-- Top Navbar (Screenshot 2) -->
+            <!-- Top Navbar -->
             <header class="admin-topbar d-flex justify-content-between align-items-center no-print">
-                <h4 class="font-serif fw-bold text-primary mb-0">@yield('title', 'Ringkasan Hari Ini')</h4>
+                <h1 class="h4 font-serif fw-bold text-primary mb-0">@yield('title')</h1>
 
                 <div class="d-flex align-items-center gap-3">
+                    <x-theme-toggle />
                     <div class="d-flex align-items-center gap-2">
                         <div class="text-end me-1">
                             <span class="d-block fw-bold text-primary small mb-0">{{ auth()->user()->name }}</span>
-                            <span class="d-block text-muted" style="font-size: 0.72rem;">Kepala Toko</span>
+                            <span class="d-block text-muted" style="font-size: 0.72rem;">Admin</span>
                         </div>
                         <div class="rounded-circle bg-bakery-cream p-2 text-caramel d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
                             <i class="fa-regular fa-user fs-5"></i>
@@ -198,7 +207,7 @@
                     <form method="POST" action="{{ route('logout') }}" class="d-inline">
                         @csrf
                         <button type="submit" class="btn btn-outline-danger btn-sm px-3 py-1.5 rounded-3 ms-2">
-                            <i class="fa-solid fa-arrow-right-from-bracket me-1"></i> Logout
+                            <i class="fa-solid fa-arrow-right-from-bracket me-1"></i> Keluar
                         </button>
                     </form>
                 </div>
@@ -218,6 +227,13 @@
             @endif
             @if(session('error'))
                 window.showAlert('Gagal', "{{ session('error') }}", 'error');
+            @endif
+
+            // Form di modal atau tabel tidak punya tempat pesan sendiri
+            @if($errors->any())
+                if (!document.querySelector('.is-invalid, .invalid-feedback, main .alert-danger')) {
+                    window.showAlert('Gagal', @json(implode("\n", $errors->all())), 'error');
+                }
             @endif
         });
     </script>

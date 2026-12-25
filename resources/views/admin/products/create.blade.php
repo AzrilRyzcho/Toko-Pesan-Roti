@@ -8,7 +8,6 @@
         <div class="col-lg-10">
             <div class="card card-figma border-0 p-4 p-md-5 shadow-sm">
                 <div class="d-flex justify-content-between align-items-center mb-4 border-bottom border-light pb-3">
-                    <h3 class="font-serif fw-bold text-primary mb-0">Tambah Produk Baru</h3>
                     <a href="{{ route('admin.products.index') }}" class="text-muted small text-decoration-none"><i class="fa-solid fa-arrow-left me-1"></i> Kembali</a>
                 </div>
 
@@ -43,6 +42,15 @@
                         <label for="description" class="form-label fw-semibold text-primary">Deskripsi Produk</label>
                         <textarea id="description" name="description" class="form-control form-control-figma @error('description') is-invalid @enderror" rows="4" placeholder="Jelaskan cita rasa, bahan, dan cara penyajian produk...">{{ old('description') }}</textarea>
                         @error('description')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <!-- Allergens -->
+                    <div class="mb-3">
+                        <label for="allergens" class="form-label fw-semibold text-primary">Alergen</label>
+                        <input type="text" id="allergens" name="allergens" class="form-control form-control-figma @error('allergens') is-invalid @enderror" value="{{ old('allergens') }}" placeholder="Contoh: Gluten (gandum), susu, telur" maxlength="255">
+                        @error('allergens')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>

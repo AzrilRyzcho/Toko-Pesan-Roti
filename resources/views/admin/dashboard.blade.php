@@ -4,25 +4,25 @@
 
 @section('content')
 <div class="container-fluid p-0">
-    <!-- Top 4 Metric Cards Grid (Compact & Elegant Layout) -->
+    <!-- Top 4 Metric Cards Grid -->
     <div class="row g-3 mb-4">
         <!-- Card 1: TOTAL PENJUALAN -->
         <div class="col-xl-3 col-md-6">
             <div class="card card-figma border-0 p-3 shadow-sm h-100">
                 <div class="d-flex align-items-center justify-content-between mb-1">
                     <span class="text-uppercase fw-bold text-muted" style="font-size: 0.65rem; letter-spacing: 0.5px;">TOTAL PENJUALAN</span>
-                    <div class="rounded-3 p-1.5 text-caramel d-flex align-items-center justify-content-center flex-shrink-0" style="background-color: #FAF3E8; width: 34px; height: 34px;">
+                    <div class="rounded-3 p-1.5 text-caramel d-flex align-items-center justify-content-center flex-shrink-0" style="background-color: var(--tk-input); width: 34px; height: 34px;">
                         <i class="fa-solid fa-money-bill-wave" style="font-size: 0.9rem;"></i>
                     </div>
                 </div>
                 <div>
-                    <h4 class="fw-bold text-primary mb-0 text-nowrap" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.3rem; line-height: 1.25;">
-                        Rp {{ number_format($totalSales ?? 4250000, 0, ',', '.') }}
+                    <h4 class="fw-bold text-primary mb-0 text-nowrap" style="font-family: 'Plus Jakarta Sans Variable', sans-serif; font-size: 1.3rem; line-height: 1.25;">
+                        Rp {{ number_format($totalSales, 0, ',', '.') }}
                     </h4>
                 </div>
                 <div class="mt-1.5">
-                    <span class="text-success fw-semibold" style="font-size: 0.72rem;">
-                        <i class="fa-solid fa-arrow-trend-up me-1"></i> +12.5% dari kemarin
+                    <span class="text-muted" style="font-size: 0.72rem;">
+                        Rp {{ number_format($week['revenue'], 0, ',', '.') }} dalam 7 hari terakhir
                     </span>
                 </div>
             </div>
@@ -33,18 +33,18 @@
             <div class="card card-figma border-0 p-3 shadow-sm h-100">
                 <div class="d-flex align-items-center justify-content-between mb-1">
                     <span class="text-uppercase fw-bold text-muted" style="font-size: 0.65rem; letter-spacing: 0.5px;">PESANAN BARU</span>
-                    <div class="rounded-3 p-1.5 text-caramel d-flex align-items-center justify-content-center flex-shrink-0" style="background-color: #FAF3E8; width: 34px; height: 34px;">
+                    <div class="rounded-3 p-1.5 text-caramel d-flex align-items-center justify-content-center flex-shrink-0" style="background-color: var(--tk-input); width: 34px; height: 34px;">
                         <i class="fa-solid fa-bag-shopping" style="font-size: 0.9rem;"></i>
                     </div>
                 </div>
                 <div>
-                    <h4 class="fw-bold text-primary mb-0" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.35rem; line-height: 1.25;">
-                        {{ $newOrdersCount ?? 24 }}
+                    <h4 class="fw-bold text-primary mb-0" style="font-family: 'Plus Jakarta Sans Variable', sans-serif; font-size: 1.35rem; line-height: 1.25;">
+                        {{ $newOrdersCount }}
                     </h4>
                 </div>
                 <div class="mt-1.5">
                     <span class="text-muted" style="font-size: 0.72rem;">
-                        <strong class="text-primary">{{ $unverifiedCount ?? 3 }}</strong> perlu diproses
+                        <strong class="text-primary">{{ $unverifiedCount }}</strong> perlu diverifikasi
                     </span>
                 </div>
             </div>
@@ -60,13 +60,13 @@
                     </div>
                 </div>
                 <div>
-                    <h4 class="fw-bold text-primary mb-0 text-nowrap" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.35rem; line-height: 1.25;">
-                        {{ $lowStockCount ?? 5 }} <span class="fs-6 text-muted fw-normal" style="font-size: 0.85rem !important;">Item</span>
+                    <h4 class="fw-bold text-primary mb-0 text-nowrap" style="font-family: 'Plus Jakarta Sans Variable', sans-serif; font-size: 1.35rem; line-height: 1.25;">
+                        {{ $lowStockCount }} <span class="fs-6 text-muted fw-normal" style="font-size: 0.85rem !important;">Item</span>
                     </h4>
                 </div>
                 <div class="mt-1.5">
                     <span class="text-muted text-truncate d-block" style="font-size: 0.72rem;">
-                        Sourdough, Croissant...
+                        {{ $lowStockNames ?: 'Semua stok aman' }}
                     </span>
                 </div>
             </div>
@@ -77,31 +77,31 @@
             <div class="card card-figma border-0 p-3 shadow-sm h-100">
                 <div class="d-flex align-items-center justify-content-between mb-1">
                     <span class="text-uppercase fw-bold text-muted" style="font-size: 0.65rem; letter-spacing: 0.5px;">PELANGGAN BARU</span>
-                    <div class="rounded-3 p-1.5 text-caramel d-flex align-items-center justify-content-center flex-shrink-0" style="background-color: #FAF3E8; width: 34px; height: 34px;">
+                    <div class="rounded-3 p-1.5 text-caramel d-flex align-items-center justify-content-center flex-shrink-0" style="background-color: var(--tk-input); width: 34px; height: 34px;">
                         <i class="fa-solid fa-user-plus" style="font-size: 0.9rem;"></i>
                     </div>
                 </div>
                 <div>
-                    <h4 class="fw-bold text-primary mb-0" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.35rem; line-height: 1.25;">
-                        {{ $newCustomersCount ?? 18 }}
+                    <h4 class="fw-bold text-primary mb-0" style="font-family: 'Plus Jakarta Sans Variable', sans-serif; font-size: 1.35rem; line-height: 1.25;">
+                        {{ $newCustomersCount }}
                     </h4>
                 </div>
                 <div class="mt-1.5">
-                    <span class="text-success fw-semibold" style="font-size: 0.72rem;">
-                        <i class="fa-solid fa-arrow-trend-up me-1"></i> +4.2% minggu ini
+                    <span class="text-muted" style="font-size: 0.72rem;">
+                        30 hari terakhir
                     </span>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Charts & Orders Row (Figma Screenshot 2) -->
+    <!-- Charts & Orders Row -->
     <div class="row g-4">
         <!-- Left: Tren Penjualan Bar Chart -->
         <div class="col-lg-8">
             <div class="card card-figma border-0 p-4 shadow-sm h-100">
                 <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h5 class="font-serif fw-bold text-primary mb-0">Tren Penjualan (Minggu Ini)</h5>
+                    <h5 class="font-serif fw-bold text-primary mb-0">Tren Penjualan (7 Hari Terakhir)</h5>
                     <a href="{{ route('admin.reports.index') }}" class="text-caramel small fw-bold text-decoration-none">Lihat Detail &gt;</a>
                 </div>
                 <div style="height: 280px;">
@@ -131,30 +131,16 @@
                                     <td>{{ $order->user->name ?? 'Pelanggan' }}</td>
                                     <td class="text-end pe-0">
                                         @if($order->payment_status === 'waiting_verification')
-                                            <span class="badge py-1.5 px-2.5 rounded-pill" style="background-color: #FAF3E8; color: #593E22;">Menunggu</span>
+                                            <span class="badge py-1.5 px-2.5 rounded-pill" style="background-color: var(--tk-input); color: var(--tk-ink-2);">Menunggu</span>
                                         @elseif($order->status === 'processing')
                                             <span class="badge py-1.5 px-2.5 rounded-pill" style="background-color: #E2F0D9; color: #385723;">Dikemas</span>
                                         @else
-                                            <span class="badge py-1.5 px-2.5 rounded-pill bg-light text-dark">{{ ucfirst($order->status) }}</span>
+                                            <span class="badge py-1.5 px-2.5 rounded-pill bg-light text-dark">{{ $order->status_label }}</span>
                                         @endif
                                     </td>
                                 </tr>
                             @empty
-                                <tr>
-                                    <td class="ps-0 fw-bold text-primary small">#ORD-092</td>
-                                    <td>Ibu Siti</td>
-                                    <td class="text-end pe-0"><span class="badge py-1.5 px-2.5 rounded-pill" style="background-color: #FAF3E8; color: #593E22;">Menunggu</span></td>
-                                </tr>
-                                <tr>
-                                    <td class="ps-0 fw-bold text-primary small">#ORD-093</td>
-                                    <td>Bpk. Agus</td>
-                                    <td class="text-end pe-0"><span class="badge py-1.5 px-2.5 rounded-pill" style="background-color: #FAF3E8; color: #593E22;">Menunggu</span></td>
-                                </tr>
-                                <tr>
-                                    <td class="ps-0 fw-bold text-primary small">#ORD-094</td>
-                                    <td>Maya</td>
-                                    <td class="text-end pe-0"><span class="badge py-1.5 px-2.5 rounded-pill" style="background-color: #E2F0D9; color: #385723;">Dikemas</span></td>
-                                </tr>
+                                <tr><td colspan="3" class="text-center text-muted py-4">Tidak ada pesanan yang perlu diproses.</td></tr>
                             @endforelse
                         </tbody>
                     </table>
@@ -174,19 +160,11 @@ document.addEventListener('DOMContentLoaded', function () {
     new Chart(ctx, {
         type: 'bar',
         data: {
-            labels: ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Ming'],
+            labels: @json($week['labels']),
             datasets: [{
                 label: 'Penjualan (Rp)',
-                data: [2200000, 3800000, 5100000, 2900000, 4250000, 6000000, 4800000],
-                backgroundColor: [
-                    '#F3EBDD',
-                    '#F3EBDD',
-                    '#C89D7C',
-                    '#F3EBDD',
-                    '#F3EBDD',
-                    '#F3EBDD',
-                    '#F3EBDD'
-                ],
+                data: @json($week['values']),
+                backgroundColor: '#B07B52',
                 borderRadius: 8,
                 borderSkipped: false,
                 barThickness: 32
@@ -202,14 +180,16 @@ document.addEventListener('DOMContentLoaded', function () {
                 y: {
                     beginAtZero: true,
                     ticks: {
+                        color: '#8F7860',
                         callback: function(val) {
                             if(val >= 1000000) return (val/1000000) + 'M';
                             return val;
                         }
                     },
-                    grid: { color: '#F0E6D8' }
+                    grid: { color: 'rgba(150, 100, 63, 0.2)' }
                 },
                 x: {
+                    ticks: { color: '#8F7860' },
                     grid: { display: false }
                 }
             }

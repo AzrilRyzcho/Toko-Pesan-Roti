@@ -8,7 +8,6 @@
         <div class="col-lg-10">
             <div class="card card-figma border-0 p-4 p-md-5 shadow-sm">
                 <div class="d-flex justify-content-between align-items-center mb-4 border-bottom border-light pb-3">
-                    <h3 class="font-serif fw-bold text-primary mb-0">Edit Produk</h3>
                     <a href="{{ route('admin.products.index') }}" class="text-muted small text-decoration-none"><i class="fa-solid fa-arrow-left me-1"></i> Kembali</a>
                 </div>
 
@@ -48,6 +47,15 @@
                         @enderror
                     </div>
 
+                    <!-- Allergens -->
+                    <div class="mb-3">
+                        <label for="allergens" class="form-label fw-semibold text-primary">Alergen</label>
+                        <input type="text" id="allergens" name="allergens" class="form-control form-control-figma @error('allergens') is-invalid @enderror" value="{{ old('allergens', $product->allergens) }}" placeholder="Contoh: Gluten (gandum), susu, telur" maxlength="255">
+                        @error('allergens')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
                     <!-- Price & Stock -->
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
@@ -70,11 +78,8 @@
                     <div class="mb-3">
                         <label for="image" class="form-label fw-semibold text-primary d-block">Foto Produk</label>
                         @if($product->image)
-                            @php
-                                $editImg = str_starts_with($product->image ?? '', 'http') ? $product->image : (str_starts_with($product->image, 'images/') ? asset($product->image) : asset('storage/' . $product->image));
-                            @endphp
                             <div class="mb-2">
-                                <img src="{{ $editImg }}" class="rounded shadow-sm" alt="{{ $product->name }}" style="max-height: 120px; object-fit: cover;" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&q=80&w=800';">
+                                <x-product-image :product="$product" class="rounded shadow-sm" style="max-height: 120px; object-fit: cover;" />
                             </div>
                         @endif
                         <input type="file" id="image" name="image" class="form-control form-control-figma @error('image') is-invalid @enderror" accept="image/*">
